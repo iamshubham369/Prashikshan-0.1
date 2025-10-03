@@ -11,13 +11,25 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
+const StudentProfileSchema = z.object({
+  name: z.string(),
+  department: z.string(),
+  skills: z.array(z.string()),
+  interests: z.array(z.string()),
+});
+
+const OpportunitySchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  company: z.string(),
+  type: z.enum(['Internship', 'Workshop', 'Project']),
+  description: z.string(),
+  requiredSkills: z.array(z.string()),
+});
+
 const PersonalizedOpportunityRecommendationsInputSchema = z.object({
-  studentProfile: z
-    .string()
-    .describe("The student's profile, including skills, interests, and experience."),
-  availableOpportunities: z
-    .string()
-    .describe('A list of available opportunities, including internships, workshops, and projects.'),
+  studentProfile: StudentProfileSchema,
+  availableOpportunities: z.array(OpportunitySchema),
 });
 export type PersonalizedOpportunityRecommendationsInput = z.infer<
   typeof PersonalizedOpportunityRecommendationsInputSchema
@@ -57,13 +69,25 @@ You will receive a student profile and a list of available opportunities.
 Your task is to analyze the student's profile and recommend the most relevant opportunities based on their skills and interests.
 
 Student Profile:
-{{studentProfile}}
+- Name: {{{studentProfile.name}}}
+- Department: {{{studentProfile.department}}}
+- Skills: {{#each studentProfile.skills}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
+- Interests: {{#each studentProfile.interests}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
 
 Available Opportunities:
-{{availableOpportunities}}
+{{#each availableOpportunities}}
+- Title: {{{this.title}}}
+  - Company: {{{this.company}}}
+  - Type: {{{this.type}}}
+  - Required Skills: {{#each this.requiredSkills}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
+{{/each}}
+
 
 For each opportunity, identify the required skills and the skill gap for the student.
-Also, provide a relevance score indicating how well the opportunity matches the student's profile.
+A skill gap is a list of skills from the opportunity's required skills that are NOT in the student's skills list.
+Also, provide a relevance score indicating how well the opportunity matches the student's profile. The score should be between 0 and 100.
+A higher score means a better match. The relevance score is the primary factor for recommendations.
+The score is calculated as: (number of matched skills / number of required skills) * 100.
 
 Return a list of recommended opportunities, sorted by relevance score in descending order.
 

@@ -43,14 +43,21 @@ export default function RecommendationsPage() {
           throw new Error('Student not found');
         }
 
-        const studentProfile = `
-          Name: ${student.name}
-          Department: ${student.department}
-          Skills: ${student.skills.join(', ')}
-          Interests: ${student.interests.join(', ')}
-        `;
-
-        const availableOpportunities = JSON.stringify(opportunities);
+        const studentProfile = {
+          name: student.name,
+          department: student.department,
+          skills: student.skills,
+          interests: student.interests,
+        };
+        
+        const availableOpportunities = opportunities.map(o => ({
+            id: o.id,
+            title: o.title,
+            company: o.company,
+            type: o.type,
+            description: o.description,
+            requiredSkills: o.requiredSkills
+        }));
 
         const result = await personalizedOpportunityRecommendations({
           studentProfile,
@@ -164,4 +171,3 @@ export default function RecommendationsPage() {
     </div>
   );
 }
-

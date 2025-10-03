@@ -111,6 +111,15 @@ export const opportunities: Opportunity[] = [
     description: "Develop firmware for our new line of IoT devices. You will work with microcontrollers, C++, and real-time operating systems.",
     requiredSkills: ["C++", "Embedded Systems", "RTOS"],
     postedBy: "user-7"
+  },
+  {
+    id: "opp-6",
+    title: "TypeScript for Beginners",
+    company: "CodeAcademy",
+    type: "Workshop",
+    description: "Learn the fundamentals of TypeScript, a statically typed superset of JavaScript that enhances code quality and developer productivity.",
+    requiredSkills: ["TypeScript", "JavaScript"],
+    postedBy: "user-3"
   }
 ];
 

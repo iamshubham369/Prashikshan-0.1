@@ -1,3 +1,4 @@
+
 "use client";
 
 import { PageHeader } from "@/components/shared/page-header";
@@ -13,7 +14,8 @@ import { recommendedOpportunities, opportunities } from "@/lib/data";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Lightbulb } from "lucide-react";
+import React from "react";
 
 // Aggregate skill gaps from recommendations
 const skillGapData = recommendedOpportunities.reduce((acc, opp) => {
@@ -42,9 +44,15 @@ const chartConfig = {
   }, {} as any),
 } satisfies ChartConfig;
 
-const suggestedWorkshop = opportunities.find(o => o.type === 'Workshop');
 
 export default function SkillGapPage() {
+  // Find a workshop that teaches one of the top skill gaps
+  const suggestedWorkshop = React.useMemo(() => {
+    if (skillGapData.length === 0) return null;
+    const topSkill = skillGapData[0].skill;
+    return opportunities.find(o => o.type === 'Workshop' && o.requiredSkills.includes(topSkill));
+  }, []);
+
   return (
     <div>
       <PageHeader
@@ -73,6 +81,7 @@ export default function SkillGapPage() {
                     tickLine={false}
                     axisLine={false}
                     tickMargin={10}
+                    width={80}
                   />
                   <XAxis dataKey="count" type="number" hide />
                   <ChartTooltip
@@ -93,10 +102,13 @@ export default function SkillGapPage() {
         <div className="space-y-8">
             <Card>
                 <CardHeader>
-                    <CardTitle className="font-headline">Fill the Gap</CardTitle>
+                    <CardTitle className="font-headline flex items-center gap-2">
+                      <Lightbulb className="size-5 text-yellow-500" />
+                      Fill the Gap
+                    </CardTitle>
                     <CardDescription>We found a workshop that can help you learn a required skill.</CardDescription>
                 </CardHeader>
-                {suggestedWorkshop && (
+                {suggestedWorkshop ? (
                     <CardContent>
                         <h3 className="font-semibold">{suggestedWorkshop.title}</h3>
                         <p className="text-sm text-muted-foreground mb-2">{suggestedWorkshop.company}</p>
@@ -107,6 +119,10 @@ export default function SkillGapPage() {
                             <Link href="#">View Workshop <ArrowRight className="ml-2 h-4 w-4"/></Link>
                         </Button>
                     </CardContent>
+                ) : (
+                   <CardContent>
+                        <p className="text-sm text-muted-foreground">No relevant workshops found for your current skill gaps. Check back later!</p>
+                   </CardContent>
                 )}
             </Card>
         </div>

@@ -1,6 +1,9 @@
-import { PageHeader } from "@/components/shared/page-header";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+'use client';
+
+import { useState } from 'react';
+import { PageHeader } from '@/components/shared/page-header';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import {
   Table,
   TableBody,
@@ -8,18 +11,28 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { getFaculty, getStudentsByDepartment, opportunities } from "@/lib/data";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, Send } from "lucide-react";
+} from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { getFaculty, getStudentsByDepartment } from '@/lib/data';
+import type { Student } from '@/lib/types';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { MoreHorizontal, Send } from 'lucide-react';
+import { RecommendStudentDialog } from '@/components/faculty/recommend-student-dialog';
 
 export default function FacultyStudentsPage() {
-  const faculty = getFaculty("user-2");
+  const faculty = getFaculty('user-2');
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
+
   if (!faculty) return null;
 
   const students = getStudentsByDepartment(faculty.department);
+
+  const handleRecommendClick = (student: Student) => {
+    setSelectedStudent(student);
+    setIsDialogOpen(true);
+  };
 
   return (
     <div>
@@ -36,49 +49,59 @@ export default function FacultyStudentsPage() {
                 <TableHead>Skills</TableHead>
                 <TableHead>Interests</TableHead>
                 <TableHead className="text-right">Applications</TableHead>
-                <TableHead><span className="sr-only">Actions</span></TableHead>
+                <TableHead>
+                  <span className="sr-only">Actions</span>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {students.map((student) => (
+              {students.map(student => (
                 <TableRow key={student.id}>
                   <TableCell className="font-medium">
                     <div className="flex items-center gap-3">
-                        <Avatar className="h-9 w-9">
-                            <AvatarImage src={student.avatarUrl} alt={student.name} />
-                            <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
-                        </Avatar>
-                        <div>
-                            <div className="font-medium">{student.name}</div>
-                            <div className="text-sm text-muted-foreground">{student.email}</div>
-                        </div>
+                      <Avatar className="h-9 w-9">
+                        <AvatarImage src={student.avatarUrl} alt={student.name} />
+                        <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <div className="font-medium">{student.name}</div>
+                        <div className="text-sm text-muted-foreground">{student.email}</div>
+                      </div>
                     </div>
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-1 max-w-xs">
-                      {student.skills.map(skill => <Badge key={skill} variant="secondary">{skill}</Badge>)}
+                      {student.skills.map(skill => (
+                        <Badge key={skill} variant="secondary">
+                          {skill}
+                        </Badge>
+                      ))}
                     </div>
                   </TableCell>
                   <TableCell>
-                     <div className="flex flex-wrap gap-1 max-w-xs">
-                      {student.interests.map(interest => <Badge key={interest} variant="outline">{interest}</Badge>)}
+                    <div className="flex flex-wrap gap-1 max-w-xs">
+                      {student.interests.map(interest => (
+                        <Badge key={interest} variant="outline">
+                          {interest}
+                        </Badge>
+                      ))}
                     </div>
                   </TableCell>
                   <TableCell className="text-right">{student.appliedInternships}</TableCell>
                   <TableCell className="text-right">
                     <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
-                                <MoreHorizontal className="h-4 w-4"/>
-                                <span className="sr-only">Actions</span>
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                            <DropdownMenuItem>
-                                <Send className="mr-2 h-4 w-4"/>
-                                Recommend
-                            </DropdownMenuItem>
-                        </DropdownMenuContent>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon">
+                          <MoreHorizontal className="h-4 w-4" />
+                          <span className="sr-only">Actions</span>
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => handleRecommendClick(student)}>
+                          <Send className="mr-2 h-4 w-4" />
+                          Recommend
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
                 </TableRow>
@@ -87,6 +110,7 @@ export default function FacultyStudentsPage() {
           </Table>
         </CardContent>
       </Card>
+      <RecommendStudentDialog student={selectedStudent} isOpen={isDialogOpen} onOpenChange={setIsDialogOpen} />
     </div>
   );
 }

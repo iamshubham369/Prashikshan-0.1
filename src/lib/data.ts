@@ -122,17 +122,35 @@ export const applications: Application[] = [
 
 export const recommendedOpportunities: RecommendedOpportunity[] = [
     {
-        ...opportunities[0],
+        id: "opp-1",
+        title: "Frontend Developer Intern",
+        company: "TechCorp",
+        type: "Internship",
+        description: "Join our dynamic team to build and maintain our next-generation web applications using React and TypeScript. You will collaborate with UI/UX designers and backend engineers to deliver high-quality features.",
+        requiredSkills: ["React", "TypeScript", "CSS", "HTML"],
+        postedBy: "user-3",
         skillGap: ["TypeScript", "CSS"],
         relevanceScore: 92,
     },
     {
-        ...opportunities[3],
+        id: "opp-4",
+        title: "Data Scientist Intern",
+        company: "Analytics Co",
+        type: "Internship",
+        description: "Work with our data science team to analyze large datasets, build predictive models, and generate insights to drive business decisions. Experience with data visualization tools is a plus.",
+        requiredSkills: ["Python", "SQL", "Data Analysis", "Machine Learning"],
+        postedBy: "user-3",
         skillGap: ["Data Analysis"],
         relevanceScore: 88,
     },
     {
-        ...opportunities[2],
+        id: "opp-3",
+        title: "Backend Engineering Project",
+        company: "InnovaTech",
+        type: "Project",
+        description: "Design and implement a scalable microservices architecture for our new e-commerce platform using Node.js, Express, and Docker.",
+        requiredSkills: ["Node.js", "Docker", "Microservices", "REST APIs"],
+        postedBy: "user-7",
         skillGap: ["Microservices", "Docker", "REST APIs"],
         relevanceScore: 75,
     }

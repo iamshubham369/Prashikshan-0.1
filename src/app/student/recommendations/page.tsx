@@ -1,6 +1,10 @@
-import { PageHeader } from "@/components/shared/page-header";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+
+'use client';
+
+import { useEffect, useState } from 'react';
+import { PageHeader } from '@/components/shared/page-header';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import {
   Table,
   TableBody,
@@ -8,7 +12,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from '@/components/ui/table';
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -16,12 +20,71 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Badge } from "@/components/ui/badge";
-import { recommendedOpportunities } from "@/lib/data";
-import { ChevronDown, FilePlus } from "lucide-react";
+} from '@/components/ui/dropdown-menu';
+import { Badge } from '@/components/ui/badge';
+import { getStudent, opportunities } from '@/lib/data';
+import { ChevronDown, FilePlus, Loader2 } from 'lucide-react';
+import { personalizedOpportunityRecommendations, PersonalizedOpportunityRecommendationsOutput } from '@/ai/flows/personalized-opportunity-recommendations';
+import { useToast } from '@/hooks/use-toast';
+import type { RecommendedOpportunity } from '@/lib/types';
+
 
 export default function RecommendationsPage() {
+  const { toast } = useToast();
+  const [recommendations, setRecommendations] = useState<RecommendedOpportunity[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const generateRecommendations = async () => {
+      try {
+        // In a real app, this would be fetched from a database
+        const student = getStudent('user-1');
+        if (!student) {
+          throw new Error('Student not found');
+        }
+
+        const studentProfile = `
+          Name: ${student.name}
+          Department: ${student.department}
+          Skills: ${student.skills.join(', ')}
+          Interests: ${student.interests.join(', ')}
+        `;
+
+        const availableOpportunities = JSON.stringify(opportunities);
+
+        const result = await personalizedOpportunityRecommendations({
+          studentProfile,
+          availableOpportunities,
+        });
+        
+        // The AI output needs to be mapped to the RecommendedOpportunity type
+        // which includes all fields from Opportunity plus the AI fields.
+        const enrichedRecommendations = result.map(rec => {
+          const originalOpp = opportunities.find(o => o.title === rec.title && o.company === rec.company);
+          return {
+            ...originalOpp!, // Find the original opportunity to get all its details
+            ...rec, // Override with AI-generated data like skillGap and relevanceScore
+          };
+        });
+
+        setRecommendations(enrichedRecommendations);
+
+      } catch (error) {
+        console.error('Failed to generate recommendations:', error);
+        toast({
+          variant: 'destructive',
+          title: 'AI Recommendation Failed',
+          description: 'Could not generate personalized recommendations. Please try again later.',
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    generateRecommendations();
+  }, [toast]);
+
+
   return (
     <div>
       <PageHeader
@@ -45,52 +108,60 @@ export default function RecommendationsPage() {
       </PageHeader>
       <Card>
         <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Title</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Company</TableHead>
-                <TableHead>Required Skills</TableHead>
-                <TableHead>Skill Gap</TableHead>
-                <TableHead className="text-right">Relevance</TableHead>
-                <TableHead><span className="sr-only">Actions</span></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {recommendedOpportunities.map((opp) => (
-                <TableRow key={opp.id}>
-                  <TableCell className="font-medium">{opp.title}</TableCell>
-                  <TableCell>
-                    <Badge variant="outline">{opp.type}</Badge>
-                  </TableCell>
-                  <TableCell>{opp.company}</TableCell>
-                  <TableCell>
-                    <div className="flex flex-wrap gap-1">
-                      {opp.requiredSkills.map(skill => <Badge key={skill} variant="secondary">{skill}</Badge>)}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex flex-wrap gap-1">
-                      {opp.skillGap.map(skill => <Badge key={skill} variant="destructive">{skill}</Badge>)}
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Badge variant={opp.relevanceScore > 90 ? "default" : "secondary"}>
-                      {opp.relevanceScore}%
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button variant="ghost" size="sm">
-                      <FilePlus className="mr-2 h-4 w-4" /> Apply
-                    </Button>
-                  </TableCell>
+          {isLoading ? (
+             <div className="flex flex-col items-center justify-center p-8 gap-4">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                <p className="text-muted-foreground">Our AI is finding the best opportunities for you...</p>
+             </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Title</TableHead>
+                  <TableHead>Type</TableHead>
+                  <TableHead>Company</TableHead>
+                  <TableHead>Required Skills</TableHead>
+                  <TableHead>Skill Gap</TableHead>
+                  <TableHead className="text-right">Relevance</TableHead>
+                  <TableHead><span className="sr-only">Actions</span></TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {recommendations.map((opp) => (
+                  <TableRow key={opp.id}>
+                    <TableCell className="font-medium">{opp.title}</TableCell>
+                    <TableCell>
+                      <Badge variant="outline">{opp.type}</Badge>
+                    </TableCell>
+                    <TableCell>{opp.company}</TableCell>
+                    <TableCell>
+                      <div className="flex flex-wrap gap-1 max-w-xs">
+                        {opp.requiredSkills.map(skill => <Badge key={skill} variant="secondary">{skill}</Badge>)}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex flex-wrap gap-1 max-w-xs">
+                        {opp.skillGap.length > 0 ? opp.skillGap.map(skill => <Badge key={skill} variant="destructive">{skill}</Badge>) : <span className="text-sm text-muted-foreground">None!</span>}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Badge variant={opp.relevanceScore > 90 ? 'default' : 'secondary'}>
+                        {opp.relevanceScore}%
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="ghost" size="sm">
+                        <FilePlus className="mr-2 h-4 w-4" /> Apply
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
         </CardContent>
       </Card>
     </div>
   );
 }
+

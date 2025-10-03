@@ -1,0 +1,92 @@
+import { PageHeader } from "@/components/shared/page-header";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { getFaculty, getStudentsByDepartment, opportunities } from "@/lib/data";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { MoreHorizontal, Send } from "lucide-react";
+
+export default function FacultyStudentsPage() {
+  const faculty = getFaculty("user-2");
+  if (!faculty) return null;
+
+  const students = getStudentsByDepartment(faculty.department);
+
+  return (
+    <div>
+      <PageHeader
+        title="Student List"
+        description={`Manage and recommend students from the ${faculty.department} department.`}
+      />
+      <Card>
+        <CardContent className="p-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Skills</TableHead>
+                <TableHead>Interests</TableHead>
+                <TableHead className="text-right">Applications</TableHead>
+                <TableHead><span className="sr-only">Actions</span></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {students.map((student) => (
+                <TableRow key={student.id}>
+                  <TableCell className="font-medium">
+                    <div className="flex items-center gap-3">
+                        <Avatar className="h-9 w-9">
+                            <AvatarImage src={student.avatarUrl} alt={student.name} />
+                            <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        <div>
+                            <div className="font-medium">{student.name}</div>
+                            <div className="text-sm text-muted-foreground">{student.email}</div>
+                        </div>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex flex-wrap gap-1 max-w-xs">
+                      {student.skills.map(skill => <Badge key={skill} variant="secondary">{skill}</Badge>)}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                     <div className="flex flex-wrap gap-1 max-w-xs">
+                      {student.interests.map(interest => <Badge key={interest} variant="outline">{interest}</Badge>)}
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-right">{student.appliedInternships}</TableCell>
+                  <TableCell className="text-right">
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon">
+                                <MoreHorizontal className="h-4 w-4"/>
+                                <span className="sr-only">Actions</span>
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            <DropdownMenuItem>
+                                <Send className="mr-2 h-4 w-4"/>
+                                Recommend
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

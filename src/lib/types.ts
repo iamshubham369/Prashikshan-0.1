@@ -1,0 +1,57 @@
+export type Role = "student" | "faculty" | "industry" | "admin";
+
+export type User = {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  avatarUrl: string;
+};
+
+export type Opportunity = {
+  id: string;
+  title: string;
+  company: string;
+  type: "Internship" | "Workshop" | "Project";
+  description: string;
+  requiredSkills: string[];
+  postedBy: string; // Industry user ID
+};
+
+export type ApplicationStatus = "Pending" | "Selected" | "Rejected";
+
+export type Application = {
+  id: string;
+  studentId: string;
+  opportunityId: string;
+  status: ApplicationStatus;
+  appliedDate: string;
+};
+
+export type Student = User & {
+  role: "student";
+  department: string;
+  skills: string[];
+  interests: string[];
+  completedWorkshops: number;
+  appliedInternships: number;
+};
+
+export type Faculty = User & {
+  role: "faculty";
+  department: string;
+};
+
+export type Industry = User & {
+  role: "industry";
+  company: string;
+};
+
+export type Admin = User & {
+  role: "admin";
+};
+
+export type RecommendedOpportunity = Opportunity & {
+  skillGap: string[];
+  relevanceScore: number;
+};

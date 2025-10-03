@@ -1,12 +1,12 @@
-"use client";
+'use client';
 
 import { PageHeader } from "@/components/shared/page-header";
 import { StatsCard } from "@/components/shared/stats-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis } from "recharts";
+import { Progress } from "@/components/ui/progress";
 import { getStudent, recommendedOpportunities } from "@/lib/data";
-import { ArrowRight, Briefcase, CheckCircle, Clock, Star } from "lucide-react";
+import { ArrowRight, Briefcase, CheckCircle, Clock, Star, Target } from "lucide-react";
 import Link from "next/link";
 import {
   Table,
@@ -18,27 +18,27 @@ import {
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge";
 
-const chartData = [
-  { name: 'React', value: 80, fill: "var(--color-react)" },
-  { name: 'Node.js', value: 70, fill: "var(--color-nodejs)" },
-  { name: 'Python', value: 90, fill: "var(--color-python)" },
-  { name: 'SQL', value: 75, fill: "var(--color-sql)" },
-  { name: 'TypeScript', value: 60, fill: "var(--color-ts)" },
-];
+// Aggregate skill gaps from recommendations
+const skillGapData = recommendedOpportunities.reduce((acc, opp) => {
+  opp.skillGap.forEach(skill => {
+    const existing = acc.find(item => item.skill === skill);
+    if (existing) {
+      existing.count++;
+    } else {
+      acc.push({ skill, count: 1 });
+    }
+  });
+  return acc;
+}, [] as { skill: string; count: number }[]).sort((a, b) => b.count - a.count).slice(0, 3);
 
-const chartConfig = {
-    value: { label: "Proficiency" },
-    react: { label: "React", color: "hsl(var(--chart-1))" },
-    nodejs: { label: "Node.js", color: "hsl(var(--chart-2))" },
-    python: { label: "Python", color: "hsl(var(--chart-3))" },
-    sql: { label: "SQL", color: "hsl(var(--chart-4))" },
-    ts: { label: "TypeScript", color: "hsl(var(--chart-5))" },
-}
 
 export default function StudentDashboardPage() {
     const student = getStudent("user-1");
 
     if (!student) return <div>Student not found</div>;
+
+    const engagementPoints = (student.appliedInternships * 5) + (student.completedWorkshops * 10);
+    const progress = Math.min(engagementPoints / 100 * 100, 100);
 
     return (
         <div>
@@ -53,11 +53,11 @@ export default function StudentDashboardPage() {
                 <StatsCard title="Pending Apps" value={1} icon={<Clock />} description="Awaiting response"/>
             </div>
 
-            <div className="grid gap-8 lg:grid-cols-2">
-                 <Card>
+            <div className="grid gap-8 lg:grid-cols-3">
+                 <Card className="lg:col-span-2">
                     <CardHeader>
                         <CardTitle className="font-headline">Top Recommendations</CardTitle>
-                        <CardDescription>Your most relevant opportunities.</CardDescription>
+                        <CardDescription>Your most relevant opportunities based on your skills.</CardDescription>
                     </CardHeader>
                     <CardContent>
                        <Table>
@@ -69,7 +69,7 @@ export default function StudentDashboardPage() {
                             </TableRow>
                           </TableHeader>
                           <TableBody>
-                            {recommendedOpportunities.slice(0, 3).map(opp => (
+                            {recommendedOpportunities.slice(0, 4).map(opp => (
                                 <TableRow key={opp.id}>
                                     <TableCell className="font-medium">{opp.title}</TableCell>
                                     <TableCell>{opp.company}</TableCell>
@@ -89,22 +89,46 @@ export default function StudentDashboardPage() {
                         </Button>
                     </CardContent>
                 </Card>
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="font-headline">Your Skills</CardTitle>
-                        <CardDescription>Your current skill proficiency levels.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <ResponsiveContainer width="100%" height={300}>
-                            <BarChart data={chartData} layout="vertical" margin={{ left: 10, right: 10 }}>
-                                <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-                                <XAxis type="number" hide />
-                                <YAxis dataKey="name" type="category" tickLine={false} axisLine={false} tickMargin={10} width={80}/>
-                                <Bar dataKey="value" radius={[0, 4, 4, 0]} />
-                            </BarChart>
-                        </ResponsiveContainer>
-                    </CardContent>
-                </Card>
+                <div className="space-y-8">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="font-headline">Engagement Progress</CardTitle>
+                            <CardDescription>Your activity on the platform earns you points.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="flex items-center justify-between mb-2">
+                                <span className="text-sm font-medium text-muted-foreground">Level 1</span>
+                                <span className="text-sm font-bold">{engagementPoints} / 100 Points</span>
+                            </div>
+                            <Progress value={progress} className="w-full" />
+                            <p className="text-xs text-muted-foreground mt-2">Gain points by applying for opportunities and completing workshops.</p>
+                        </CardContent>
+                    </Card>
+                     <Card>
+                        <CardHeader>
+                            <CardTitle className="font-headline flex items-center gap-2">
+                                <Target className="size-5"/>
+                                Top Skill Gaps
+                            </CardTitle>
+                            <CardDescription>Skills you need for your top recommended jobs.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="space-y-4">
+                                {skillGapData.map(item => (
+                                    <div key={item.skill} className="flex justify-between items-center">
+                                        <span className="font-medium">{item.skill}</span>
+                                        <Badge variant="destructive">Needed in {item.count} jobs</Badge>
+                                    </div>
+                                ))}
+                            </div>
+                            <Button asChild variant="link" className="mt-4 px-0">
+                                <Link href="/student/skill-gap">
+                                    Full Skill Gap Analysis <ArrowRight className="ml-2 h-4 w-4" />
+                                </Link>
+                            </Button>
+                        </CardContent>
+                    </Card>
+                </div>
             </div>
         </div>
     )

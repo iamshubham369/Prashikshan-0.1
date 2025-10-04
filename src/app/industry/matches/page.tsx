@@ -14,11 +14,11 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { getIndustry, getStudentsByDepartment, opportunities, users } from '@/lib/data';
+import { getIndustry, users, opportunities } from '@/lib/data';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Check, Loader2, Mail } from 'lucide-react';
 import { personalizedOpportunityRecommendations } from '@/ai/flows/personalized-opportunity-recommendations';
-import type { Student, Opportunity } from '@/lib/types';
+import type { Student } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 
 type StudentMatch = Student & {
@@ -36,19 +36,16 @@ export default function StudentMatchesPage() {
       try {
         const industryUser = getIndustry('user-3');
         if (!industryUser) throw new Error('Industry user not found');
-        
+
         const companyOpportunities = opportunities.filter(o => o.postedBy === industryUser.id);
         if (companyOpportunities.length === 0) {
-            setIsLoading(false);
-            return;
+          setIsLoading(false);
+          return;
         }
 
         const allStudents = users.filter(u => u.role === 'student') as Student[];
-        const allMatches: StudentMatch[] = [];
-
-        // This is a simplified approach for the PoC. In a real app,
-        // you'd likely have a more complex matching algorithm or a dedicated AI flow.
-        for (const student of allStudents) {
+        
+        const matchPromises = allStudents.map(async (student) => {
             const studentProfile = {
                 name: student.name,
                 department: student.department,
@@ -62,19 +59,20 @@ export default function StudentMatchesPage() {
             });
             
             if (recommendations.length > 0) {
-                // Find the best recommendation for this student from the company's opportunities
-                const bestMatch = recommendations.sort((a,b) => b.relevanceScore - a.relevanceScore)[0];
-                if (bestMatch.relevanceScore > 50) { // Set a threshold
-                    allMatches.push({
+                const bestMatch = recommendations.sort((a, b) => b.relevanceScore - a.relevanceScore)[0];
+                if (bestMatch.relevanceScore > 50) {
+                    return {
                         ...student,
                         matchScore: Math.round(bestMatch.relevanceScore),
                         matchedOpportunity: bestMatch.title,
-                    });
+                    };
                 }
             }
-        }
+            return null;
+        });
+
+        const allMatches = (await Promise.all(matchPromises)).filter(Boolean) as StudentMatch[];
         
-        // Sort students by the highest match score
         const sortedMatches = allMatches.sort((a, b) => b.matchScore - a.matchScore);
         setMatchedStudents(sortedMatches);
 

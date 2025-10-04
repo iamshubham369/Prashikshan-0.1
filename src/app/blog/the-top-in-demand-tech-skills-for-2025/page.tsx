@@ -1,7 +1,26 @@
 
+'use client';
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import Image from "next/image";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis } from "recharts";
+import { ChartContainer, ChartConfig, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+
+const techSkillsData = [
+    { skill: "AI/ML", demand: 95 },
+    { skill: "Cybersecurity", demand: 92 },
+    { skill: "Cloud Computing", demand: 88 },
+    { skill: "Data Science", demand: 85 },
+    { skill: "Software Dev", demand: 82 },
+]
+
+const chartConfig = {
+    demand: {
+        label: "Demand Score",
+        color: "hsl(var(--chart-1))",
+    },
+} satisfies ChartConfig;
+
 
 export default function BlogPostPage() {
   return (
@@ -21,14 +40,23 @@ export default function BlogPostPage() {
                 The tech landscape is constantly evolving, and staying ahead of the curve is crucial for career growth. As we look towards 2025, several key skills are emerging as essential for professionals. Here are the top skills that employers will be looking for.
             </p>
 
-            <Image
-                src="https://picsum.photos/seed/tech-skills/800/400"
-                alt="Futuristic technology graph"
-                width={800}
-                height={400}
-                className="rounded-lg my-8"
-                data-ai-hint="technology skills"
-            />
+            <div className="my-8 rounded-lg border bg-card text-card-foreground shadow-sm">
+                <ChartContainer config={chartConfig} className="min-h-[250px] w-full p-4">
+                    <BarChart accessibilityLayer data={techSkillsData}>
+                        <CartesianGrid vertical={false} />
+                        <XAxis
+                            dataKey="skill"
+                            tickLine={false}
+                            tickMargin={10}
+                            axisLine={false}
+                        />
+                        <YAxis hide/>
+                        <ChartTooltip content={<ChartTooltipContent hideLabel />} />
+                        <Bar dataKey="demand" fill="var(--color-demand)" radius={4} />
+                    </BarChart>
+                </ChartContainer>
+             </div>
+
 
             <h2>1. Artificial Intelligence and Machine Learning</h2>
             <p>

@@ -53,31 +53,21 @@ export default function Home() {
         </nav>
       </header>
       <main className="flex-1">
-        <section className="w-full py-12 md:py-24 lg:py-32 bg-card">
-          <div className="container px-4 md:px-6">
-            <div className="grid gap-6 lg:grid-cols-[1fr_400px] lg:gap-12 xl:grid-cols-[1fr_600px]">
-              <div className="flex flex-col justify-center space-y-4">
-                <div className="space-y-2">
-                  <h1 className="text-4xl font-bold font-headline tracking-tighter sm:text-5xl xl:text-6xl/none text-primary">
-                    Connect. Grow. Succeed.
-                  </h1>
-                  <p className="max-w-[600px] text-muted-foreground md:text-xl">
-                    CareerConnect is the ultimate platform bridging the gap between academia and industry. Discover tailored opportunities, get personalized recommendations, and kickstart your career.
-                  </p>
+        <section className="relative w-full h-[60vh] flex items-center justify-center text-center bg-cover bg-center" style={{ backgroundImage: "url('https://picsum.photos/seed/newhero/1200/800')" }}>
+            <div className="absolute inset-0 bg-black/50" />
+            <div className="relative z-10 container px-4 md:px-6">
+                <div className="flex flex-col items-center space-y-4">
+                    <h1 className="text-4xl font-bold font-headline tracking-tighter sm:text-5xl xl:text-6xl/none text-white">
+                        Connect. Grow. Succeed.
+                    </h1>
+                    <p className="max-w-[700px] text-gray-200 md:text-xl">
+                        CareerConnect is the ultimate platform bridging the gap between academia and industry. Discover tailored opportunities, get personalized recommendations, and kickstart your career.
+                    </p>
+                    <Button size="lg" asChild>
+                        <Link href="/signup">Get Started Today</Link>
+                    </Button>
                 </div>
-              </div>
-              <div className="flex items-center justify-center">
-                 <img
-                  src="https://picsum.photos/seed/careerconnect/600/400"
-                  width="600"
-                  height="400"
-                  alt="Hero"
-                  data-ai-hint="collaboration professional"
-                  className="rounded-xl object-cover"
-                />
-              </div>
             </div>
-          </div>
         </section>
         <section id="roles" className="w-full py-12 md:py-24 lg:py-32">
           <div className="container px-4 md:px-6">

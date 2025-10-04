@@ -1,10 +1,9 @@
-import { ArrowRight, Briefcase, School, User, Users, Search, Link as LinkIcon, Award } from "lucide-react";
+import { ArrowRight, Briefcase, School, User, Users, Search, Link as LinkIcon, Award, Building2 } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { opportunities } from "@/lib/data";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const roles = [
   {
@@ -51,19 +50,12 @@ const howItWorks = [
     }
 ]
 
-const testimonials = [
-    {
-        name: "Aanya Sharma",
-        role: "Computer Science Student",
-        avatar: "https://i.pravatar.cc/150?u=aanya-sharma",
-        quote: "CareerConnect's AI recommendations were spot on! I found an internship that perfectly matched my skills and career goals. It took the stress out of the job search."
-    },
-    {
-        name: "Dr. Vikram Rao",
-        role: "Faculty Advisor",
-        avatar: "https://i.pravatar.cc/150?u=vikram-rao",
-        quote: "The platform provides incredible insights into student progress and industry needs. It's an invaluable tool for guiding students toward successful careers."
-    }
+const partners = [
+    { name: "TechCorp", logo: <Building2 className="h-10 w-10 text-muted-foreground" /> },
+    { name: "InnovaTech", logo: <Building2 className="h-10 w-10 text-muted-foreground" /> },
+    { name: "DataDriven Inc.", logo: <Building2 className="h-10 w-10 text-muted-foreground" /> },
+    { name: "Analytics Co", logo: <Building2 className="h-10 w-10 text-muted-foreground" /> },
+    { name: "Gadgetron", logo: <Building2 className="h-10 w-10 text-muted-foreground" /> },
 ]
 
 export default function Home() {
@@ -177,6 +169,7 @@ export default function Home() {
                                 <p className="text-sm text-muted-foreground line-clamp-3">{opp.description}</p>
                                 <Button variant="link" asChild className="p-0 mt-4 h-auto">
                                     <Link href="#">Learn More <ArrowRight className="ml-2 h-4 w-4" /></Link>
+
                                 </Button>
                             </CardContent>
                         </Card>
@@ -184,36 +177,26 @@ export default function Home() {
                 </div>
             </div>
         </section>
-
-         <section id="testimonials" className="w-full py-12 md:py-24 lg:py-32 bg-muted">
-            <div className="container grid items-center justify-center gap-4 px-4 text-center md:px-6">
-                <div className="space-y-3">
-                    <h2 className="text-3xl font-bold font-headline tracking-tighter md:text-4xl/tight">What Our Users Say</h2>
-                    <p className="mx-auto max-w-[600px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                        Hear from the people who are building their futures with CareerConnect.
+        
+        <section id="partners" className="w-full py-12 md:py-24 lg:py-32 bg-muted">
+            <div className="container px-4 md:px-6">
+                <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
+                     <h2 className="text-3xl font-bold font-headline tracking-tighter sm:text-5xl">Trusted by Leading Companies & Institutions</h2>
+                    <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed">
+                        We partner with innovative companies and top educational institutions to bridge the gap between academia and industry.
                     </p>
                 </div>
-                <div className="mx-auto grid max-w-5xl grid-cols-1 gap-8 pt-12 md:grid-cols-2">
-                    {testimonials.map(testimonial => (
-                         <Card key={testimonial.name} className="text-left">
-                            <CardContent className="p-6">
-                                <p className="mb-4 text-muted-foreground">&ldquo;{testimonial.quote}&rdquo;</p>
-                                <div className="flex items-center gap-3">
-                                    <Avatar>
-                                        <AvatarImage src={testimonial.avatar} alt={testimonial.name} />
-                                        <AvatarFallback>{testimonial.name.charAt(0)}</AvatarFallback>
-                                    </Avatar>
-                                    <div>
-                                        <p className="font-semibold">{testimonial.name}</p>
-                                        <p className="text-sm text-muted-foreground">{testimonial.role}</p>
-                                    </div>
-                                </div>
-                            </CardContent>
-                        </Card>
+                <div className="flex flex-wrap items-center justify-center gap-8 md:gap-12 lg:gap-16">
+                    {partners.map(partner => (
+                        <div key={partner.name} className="flex items-center justify-center gap-2 grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all">
+                            {partner.logo}
+                            <span className="text-lg font-semibold text-muted-foreground">{partner.name}</span>
+                        </div>
                     ))}
                 </div>
             </div>
         </section>
+
       </main>
       <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t bg-card">
         <p className="text-xs text-muted-foreground">&copy; 2024 CareerConnect. A Hackathon Submission.</p>

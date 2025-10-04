@@ -1,3 +1,4 @@
+
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -15,6 +16,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal, Trash, UserPlus } from "lucide-react";
 import type { Role } from "@/lib/types";
+import Link from "next/link";
 
 const roleColors: Record<Role, "default" | "secondary" | "outline" | "destructive"> = {
     student: "default",
@@ -30,9 +32,11 @@ export default function AdminUsersPage() {
         title="User Management"
         description="View, edit, or remove users from the platform."
       >
-        <Button>
-            <UserPlus className="mr-2 h-4 w-4"/>
-            Add User
+        <Button asChild>
+            <Link href="/admin/users/add">
+                <UserPlus className="mr-2 h-4 w-4"/>
+                Add User
+            </Link>
         </Button>
       </PageHeader>
       <Card>

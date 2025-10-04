@@ -12,10 +12,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Save, Sparkles, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { generateOpportunityDescription } from "@/ai/flows/generate-opportunity-description";
+import type { Opportunity } from "@/lib/types";
 
 export default function PostOpportunityPage() {
     const { toast } = useToast();
     const [title, setTitle] = useState('');
+    const [type, setType] = useState<Opportunity['type'] | ''>('');
     const [skills, setSkills] = useState('');
     const [description, setDescription] = useState('');
     const [isGenerating, setIsGenerating] = useState(false);
@@ -50,10 +52,32 @@ export default function PostOpportunityPage() {
 
     const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
+        
+        if (!title || !type || !skills || !description) {
+            toast({
+                variant: "destructive",
+                title: "Incomplete Form",
+                description: "Please fill out all fields before saving.",
+            });
+            return;
+        }
+
+        const requiredSkills = skills.split(',').map(s => s.trim()).filter(s => s);
+        
+        // In a real app, this would be sent to a server.
+        // Here, we'll just show a toast.
+        console.log("New Opportunity:", { title, type, requiredSkills, description });
+
         toast({
             title: "Opportunity Posted!",
-            description: "Your new opportunity has been saved and is now visible to students.",
+            description: `The "${title}" opportunity is now visible to students.`,
         });
+
+        // Reset form
+        setTitle('');
+        setType('');
+        setSkills('');
+        setDescription('');
     }
   return (
     <div>
@@ -72,25 +96,25 @@ export default function PostOpportunityPage() {
                 <div className="grid md:grid-cols-2 gap-6">
                     <div className="grid gap-2">
                         <Label htmlFor="title">Opportunity Title</Label>
-                        <Input id="title" placeholder="e.g., Frontend Developer Intern" value={title} onChange={(e) => setTitle(e.target.value)} />
+                        <Input id="title" placeholder="e.g., Frontend Developer Intern" value={title} onChange={(e) => setTitle(e.target.value)} required />
                     </div>
                      <div className="grid gap-2">
                         <Label htmlFor="type">Opportunity Type</Label>
-                        <Select>
+                        <Select onValueChange={(value) => setType(value as Opportunity['type'])} value={type} required>
                             <SelectTrigger id="type">
                                 <SelectValue placeholder="Select a type" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="internship">Internship</SelectItem>
-                                <SelectItem value="workshop">Workshop</SelectItem>
-                                <SelectItem value="project">Project</SelectItem>
+                                <SelectItem value="Internship">Internship</SelectItem>
+                                <SelectItem value="Workshop">Workshop</SelectItem>
+                                <SelectItem value="Project">Project</SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
                 </div>
                 <div className="grid gap-2">
                     <Label htmlFor="skills">Required Skills</Label>
-                    <Input id="skills" placeholder="e.g., React, Python, Data Analysis (comma-separated)" value={skills} onChange={(e) => setSkills(e.target.value)} />
+                    <Input id="skills" placeholder="e.g., React, Python, Data Analysis (comma-separated)" value={skills} onChange={(e) => setSkills(e.target.value)} required />
                     <p className="text-sm text-muted-foreground">Enter skills separated by commas.</p>
                 </div>
                 <div className="grid gap-2">
@@ -105,7 +129,7 @@ export default function PostOpportunityPage() {
                             Generate with AI
                         </Button>
                     </div>
-                    <Textarea id="description" placeholder="Describe the opportunity, responsibilities, and qualifications." rows={6} value={description} onChange={(e) => setDescription(e.target.value)} />
+                    <Textarea id="description" placeholder="Describe the opportunity, responsibilities, and qualifications." rows={6} value={description} onChange={(e) => setDescription(e.target.value)} required />
                 </div>
 
                 <div className="flex justify-end">

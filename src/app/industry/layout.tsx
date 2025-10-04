@@ -1,6 +1,6 @@
-import { DashboardLayout } from "@/components/shared/dashboard-layout";
 import { getIndustry } from "@/lib/data";
 import { Briefcase, FilePlus, LayoutDashboard, Users } from "lucide-react";
+import { DashboardHeader } from "@/components/shared/dashboard-header";
 
 const navLinks = [
   {
@@ -33,8 +33,11 @@ export default function IndustryLayout({ children }: { children: React.ReactNode
     }
 
   return (
-    <DashboardLayout navLinks={navLinks} user={industryUser}>
-        {children}
-    </DashboardLayout>
+    <div className="flex min-h-screen w-full flex-col">
+        <DashboardHeader navLinks={navLinks} user={industryUser} />
+        <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
+            {children}
+        </main>
+    </div>
   );
 }

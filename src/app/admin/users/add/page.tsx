@@ -52,8 +52,9 @@ export default function AddUserPage() {
       title: 'User Created!',
       description: `The user "${name}" has been added to the platform.`,
     });
-
+    
     router.push('/admin/users');
+    router.refresh();
   };
 
   return (

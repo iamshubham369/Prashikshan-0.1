@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { getStudent, recommendedOpportunities } from "@/lib/data";
-import { ArrowRight, Briefcase, CheckCircle, Clock, Star, Target } from "lucide-react";
+import { ArrowRight, Briefcase, CheckCircle, Clock, Star, Target, User } from "lucide-react";
 import Link from "next/link";
 import {
   Table,
@@ -91,6 +91,19 @@ export default function StudentDashboardPage() {
                     </CardContent>
                 </Card>
                 <div className="space-y-8">
+                     <Card>
+                        <CardHeader>
+                            <CardTitle className="font-headline flex items-center gap-2"><User className="size-5" /> Complete Your Profile</CardTitle>
+                            <CardDescription>Add your skills and interests to get better recommendations.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                           <Button asChild>
+                                <Link href="/profile">
+                                    Go to Profile <ArrowRight className="ml-2 h-4 w-4" />
+                                </Link>
+                           </Button>
+                        </CardContent>
+                    </Card>
                     <Card>
                         <CardHeader>
                             <CardTitle className="font-headline">Engagement Progress</CardTitle>

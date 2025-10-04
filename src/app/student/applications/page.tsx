@@ -25,17 +25,20 @@ const applicationTips = [
     {
         icon: <Edit className="size-6 text-primary" />,
         title: "Tailor Your Resume",
-        description: "Customize your resume for each job by highlighting the skills and experiences that are most relevant to the opportunity's requirements."
+        description: "Customize your resume for each job by highlighting the skills and experiences that are most relevant to the opportunity's requirements.",
+        href: "/blog/tailor-your-resume"
     },
     {
         icon: <FileText className="size-6 text-primary" />,
         title: "Write a Strong Cover Letter",
-        description: "A well-written cover letter can make you stand out. Explain why you're a great fit for the role and passionate about the company."
+        description: "A well-written cover letter can make you stand out. Explain why you're a great fit for the role and passionate about the company.",
+        href: "/blog/write-a-strong-cover-letter"
     },
     {
         icon: <Lightbulb className="size-6 text-primary" />,
         title: "Prepare for Interviews",
-        description: "Research the company, practice common interview questions, and prepare thoughtful questions to ask the interviewer."
+        description: "Research the company, practice common interview questions, and prepare thoughtful questions to ask the interviewer.",
+        href: "/blog/prepare-for-interviews"
     }
 ]
 
@@ -95,22 +98,22 @@ export default function ApplicationsPage() {
         </div>
          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {applicationTips.map(tip => (
-                <Card key={tip.title}>
-                    <CardHeader className="items-center text-center">
-                        <div className="p-3 rounded-full bg-primary/10 w-fit">
-                            {tip.icon}
-                        </div>
-                        <CardTitle className="font-headline pt-2">{tip.title}</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <p className="text-sm text-muted-foreground text-center">{tip.description}</p>
-                    </CardContent>
-                </Card>
+                <Link key={tip.title} href={tip.href} className="group">
+                    <Card className="h-full transition-all duration-300 ease-in-out group-hover:border-primary group-hover:shadow-lg group-hover:-translate-y-1">
+                        <CardHeader className="items-center text-center">
+                            <div className="p-3 rounded-full bg-primary/10 w-fit">
+                                {tip.icon}
+                            </div>
+                            <CardTitle className="font-headline pt-2">{tip.title}</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <p className="text-sm text-muted-foreground text-center">{tip.description}</p>
+                        </CardContent>
+                    </Card>
+                </Link>
             ))}
         </div>
       </div>
     </div>
   );
 }
-
-    

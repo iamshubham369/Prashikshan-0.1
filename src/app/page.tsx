@@ -1,4 +1,5 @@
-import { ArrowRight, Briefcase, School, User, Users, Search, Link as LinkIcon, Award, Building2 } from "lucide-react";
+
+import { ArrowRight, Briefcase, School, User, Users, Search, Link as LinkIcon, Award } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -48,14 +49,6 @@ const howItWorks = [
         title: "Succeed",
         description: "Build your career path with valuable experience from internships, projects, and skill-building workshops."
     }
-]
-
-const partners = [
-    { name: "TechCorp", logo: <Building2 className="h-10 w-10 text-muted-foreground" /> },
-    { name: "InnovaTech", logo: <Building2 className="h-10 w-10 text-muted-foreground" /> },
-    { name: "DataDriven Inc.", logo: <Building2 className="h-10 w-10 text-muted-foreground" /> },
-    { name: "Analytics Co", logo: <Building2 className="h-10 w-10 text-muted-foreground" /> },
-    { name: "Gadgetron", logo: <Building2 className="h-10 w-10 text-muted-foreground" /> },
 ]
 
 export default function Home() {
@@ -150,7 +143,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="featured" className="w-full py-12 md:py-24 lg:py-32">
+        <section id="featured" className="w-full py-12 md-py-24 lg:py-32">
             <div className="container px-4 md:px-6">
                 <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
                     <h2 className="text-3xl font-bold font-headline tracking-tighter sm:text-5xl">Featured Opportunities</h2>
@@ -173,25 +166,6 @@ export default function Home() {
                                 </Button>
                             </CardContent>
                         </Card>
-                    ))}
-                </div>
-            </div>
-        </section>
-        
-        <section id="partners" className="w-full py-12 md:py-24 lg:py-32 bg-muted">
-            <div className="container px-4 md:px-6">
-                <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
-                     <h2 className="text-3xl font-bold font-headline tracking-tighter sm:text-5xl">Trusted by Leading Companies & Institutions</h2>
-                    <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed">
-                        We partner with innovative companies and top educational institutions to bridge the gap between academia and industry.
-                    </p>
-                </div>
-                <div className="flex flex-wrap items-center justify-center gap-8 md:gap-12 lg:gap-16">
-                    {partners.map(partner => (
-                        <div key={partner.name} className="flex items-center justify-center gap-2 grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all">
-                            {partner.logo}
-                            <span className="text-lg font-semibold text-muted-foreground">{partner.name}</span>
-                        </div>
                     ))}
                 </div>
             </div>

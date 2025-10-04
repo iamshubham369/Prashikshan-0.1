@@ -73,17 +73,17 @@ const blogPosts = [
     {
         title: "5 Tips for Nailing Your Virtual Interview",
         category: "Career Advice",
-        href: "#"
+        href: "/blog/5-tips-for-nailing-your-virtual-interview"
     },
     {
         title: "The Top In-Demand Tech Skills for 2025",
         category: "Industry Trends",
-        href: "#"
+        href: "/blog/the-top-in-demand-tech-skills-for-2025"
     },
     {
         title: "How to Leverage AI in Your Job Search",
         category: "Technology",
-        href: "#"
+        href: "/blog/how-to-leverage-ai-in-your-job-search"
     }
 ]
 

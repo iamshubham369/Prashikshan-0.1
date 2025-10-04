@@ -1,14 +1,16 @@
+
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 
 const teamMembers = [
-    { name: "Aanya Sharma", role: "Project Lead & Frontend Dev" },
-    { name: "Rohan Verma", role: "Backend & AI Integration" },
-    { name: "Priya Singh", role: "UI/UX Designer" },
-    { name: "Dr. Vikram Rao", role: "Faculty Advisor" },
+    { name: "Aanya Sharma", role: "Project Lead & Frontend Dev", avatar: "https://i.pravatar.cc/150?u=aanya-sharma" },
+    { name: "Rohan Verma", role: "Backend & AI Integration", avatar: "https://i.pravatar.cc/150?u=rohan-verma" },
+    { name: "Priya Singh", role: "UI/UX Designer", avatar: "https://i.pravatar.cc/150?u=priya-singh" },
+    { name: "Dr. Vikram Rao", role: "Faculty Advisor", avatar: "https://i.pravatar.cc/150?u=vikram-rao" },
 ]
 
 export default function AboutPage() {
@@ -49,8 +51,8 @@ export default function AboutPage() {
                          <ul className="grid grid-cols-2 md:grid-cols-4 gap-4">
                             {teamMembers.map(member => (
                                 <li key={member.name} className="text-center">
-                                    <div className="mx-auto mb-2 size-20 rounded-full bg-muted flex items-center justify-center">
-                                        <UserIcon className="size-10 text-muted-foreground" />
+                                    <div className="mx-auto mb-2 size-20 rounded-full bg-muted flex items-center justify-center overflow-hidden">
+                                        <Image src={member.avatar} alt={member.name} width={80} height={80} className="object-cover" />
                                     </div>
                                     <p className="font-semibold">{member.name}</p>
                                     <p className="text-sm text-muted-foreground">{member.role}</p>

@@ -22,7 +22,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
-import { getStudent, opportunities } from '@/lib/data';
+import { getStudent, opportunities, recommendedOpportunities as staticRecommendations } from '@/lib/data';
 import { ChevronDown, FilePlus, Loader2 } from 'lucide-react';
 import { personalizedOpportunityRecommendations } from '@/ai/flows/personalized-opportunity-recommendations';
 import { useToast } from '@/hooks/use-toast';
@@ -85,8 +85,9 @@ export default function RecommendationsPage() {
         toast({
           variant: 'destructive',
           title: 'AI Recommendation Failed',
-          description: 'Could not generate personalized recommendations. Please try again later.',
+          description: 'Could not generate personalized recommendations. Showing static data as a fallback.',
         });
+        setRecommendations(staticRecommendations);
       } finally {
         setIsLoading(false);
       }

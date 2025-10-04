@@ -33,7 +33,7 @@ export function DashboardHeader({ navLinks, user }: DashboardHeaderProps) {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-50 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
+    <header className="fixed inset-x-0 top-0 z-50 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
       <div className="flex w-full items-center gap-4">
         <nav className="hidden md:flex items-center gap-5 text-sm lg:gap-6">
           <Link href="/" className="flex items-center gap-2 text-lg font-semibold md:text-base mr-4">

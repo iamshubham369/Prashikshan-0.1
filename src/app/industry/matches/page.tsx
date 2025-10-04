@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { PageHeader } from '@/components/shared/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -14,83 +14,64 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { getIndustry, users, opportunities } from '@/lib/data';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Check, Loader2, Mail } from 'lucide-react';
-import { personalizedOpportunityRecommendations } from '@/ai/flows/personalized-opportunity-recommendations';
+import { Check, Mail } from 'lucide-react';
 import type { Student } from '@/lib/types';
-import { useToast } from '@/hooks/use-toast';
 
 type StudentMatch = Student & {
   matchScore: number;
   matchedOpportunity: string;
 };
 
+const dummyMatches: StudentMatch[] = [
+  {
+    id: 'user-1',
+    name: 'Aanya Sharma',
+    email: 'aanya.sharma@example.com',
+    role: 'student',
+    avatarUrl: 'https://i.pravatar.cc/150?u=aanya-sharma',
+    department: 'Computer Science',
+    skills: ['Python', 'React', 'Node.js', 'SQL'],
+    interests: ['AI/ML', 'Web Development', 'Data Science'],
+    completedWorkshops: 3,
+    appliedInternships: 5,
+    matchScore: 95,
+    matchedOpportunity: 'Frontend Developer Intern',
+  },
+  {
+    id: 'user-8',
+    name: 'Aditi Reddy',
+    email: 'aditi.reddy@example.com',
+    role: 'student',
+    avatarUrl: 'https://i.pravatar.cc/150?u=aditi-reddy',
+    department: 'Computer Science',
+    skills: ['Java', 'Spring Boot', 'MySQL'],
+    interests: ['Backend Development', 'Cloud Computing'],
+    completedWorkshops: 4,
+    appliedInternships: 3,
+    matchScore: 88,
+    matchedOpportunity: 'Backend Engineering Project',
+  },
+  {
+    id: 'user-9',
+    name: 'Siddharth Kumar',
+    email: 'siddharth.kumar@example.com',
+    role: 'student',
+    avatarUrl: 'https://i.pravatar.cc/150?u=siddharth-kumar',
+    department: 'Computer Science',
+    skills: ['JavaScript', 'Vue.js', 'Firebase'],
+    interests: ['Frontend Development', 'Mobile Apps'],
+    completedWorkshops: 1,
+    appliedInternships: 4,
+    matchScore: 82,
+    matchedOpportunity: 'Frontend Developer Intern',
+  },
+];
+
+
 export default function StudentMatchesPage() {
-  const { toast } = useToast();
-  const [matchedStudents, setMatchedStudents] = useState<StudentMatch[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    const findMatches = async () => {
-      try {
-        const industryUser = getIndustry('user-3');
-        if (!industryUser) throw new Error('Industry user not found');
-
-        const companyOpportunities = opportunities.filter(o => o.postedBy === industryUser.id);
-        if (companyOpportunities.length === 0) {
-          setIsLoading(false);
-          return;
-        }
-
-        const allStudents = users.filter(u => u.role === 'student') as Student[];
-        
-        const matchPromises = allStudents.map(async (student) => {
-            const studentProfile = {
-                name: student.name,
-                department: student.department,
-                skills: student.skills,
-                interests: student.interests,
-            };
-
-            const recommendations = await personalizedOpportunityRecommendations({
-                studentProfile,
-                availableOpportunities: companyOpportunities,
-            });
-            
-            if (recommendations.length > 0) {
-                const bestMatch = recommendations.sort((a, b) => b.relevanceScore - a.relevanceScore)[0];
-                if (bestMatch.relevanceScore > 50) {
-                    return {
-                        ...student,
-                        matchScore: Math.round(bestMatch.relevanceScore),
-                        matchedOpportunity: bestMatch.title,
-                    };
-                }
-            }
-            return null;
-        });
-
-        const allMatches = (await Promise.all(matchPromises)).filter(Boolean) as StudentMatch[];
-        
-        const sortedMatches = allMatches.sort((a, b) => b.matchScore - a.matchScore);
-        setMatchedStudents(sortedMatches);
-
-      } catch (error) {
-        console.error('Failed to find student matches:', error);
-        toast({
-          variant: 'destructive',
-          title: 'AI Matching Failed',
-          description: 'Could not find student matches. Please try again later.',
-        });
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    findMatches();
-  }, [toast]);
-
+  const [matchedStudents] = useState<StudentMatch[]>(dummyMatches);
+  const [isLoading] = useState(false);
 
   return (
     <div>
@@ -101,10 +82,9 @@ export default function StudentMatchesPage() {
       <Card>
         <CardContent className="p-0">
           {isLoading ? (
-            <div className="flex flex-col items-center justify-center p-8 gap-4">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              <p className="text-muted-foreground">Our AI is finding the best student candidates for you...</p>
-            </div>
+             <div className="flex flex-col items-center justify-center p-8 gap-4">
+                <p className="text-muted-foreground">Finding the best student candidates for you...</p>
+             </div>
           ) : matchedStudents.length === 0 ? (
              <div className="flex flex-col items-center justify-center p-8 gap-4">
                 <p className="text-muted-foreground text-center">No student matches found for your current opportunities. <br/> Post more opportunities to attract talent.</p>

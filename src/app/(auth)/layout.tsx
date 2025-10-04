@@ -6,7 +6,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
     <div className="flex min-h-screen flex-col items-center justify-center bg-background">
        <div className="mb-6 flex items-center gap-2">
          <Logo className="h-8 w-8 text-primary" />
-         <span className="text-2xl font-bold font-headline tracking-tight">CareerConnect</span>
+         <span className="text-2xl font-bold font-headline tracking-tight">BrightPath</span>
        </div>
       {children}
     </div>

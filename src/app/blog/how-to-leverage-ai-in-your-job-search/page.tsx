@@ -13,7 +13,7 @@ export default function BlogPostPage() {
             <Badge variant="secondary">Career Advice</Badge>
             </div>
             <CardTitle className="font-headline text-3xl">How to Leverage AI in Your Job Search</CardTitle>
-            <CardDescription>By CareerConnect Experts | Published on June 1, 2024</CardDescription>
+            <CardDescription>By BrightPath Experts | Published on June 1, 2024</CardDescription>
         </CardHeader>
         <CardContent>
             <article className="prose prose-lg max-w-none dark:prose-invert prose-p:text-justify prose-p:mb-6">
@@ -32,7 +32,7 @@ export default function BlogPostPage() {
 
             <h2>1. Personalized Job Recommendations</h2>
             <p>
-                Platforms like CareerConnect use AI to match your skills, interests, and experience with the most relevant job opportunities. By keeping your profile updated, you can let the AI do the heavy lifting of finding jobs that are a perfect fit for you.
+                Platforms like BrightPath use AI to match your skills, interests, and experience with the most relevant job opportunities. By keeping your profile updated, you can let the AI do the heavy lifting of finding jobs that are a perfect fit for you.
             </p>
 
             <h2>2. Resume and Cover Letter Optimization</h2>

@@ -24,7 +24,7 @@ export default function AboutPage() {
             </Button>
 
             <PageHeader
-                title="About CareerConnect"
+                title="About BrightPath"
                 description="Bridging students, faculty, and industry for career opportunities."
             />
 
@@ -35,7 +35,7 @@ export default function AboutPage() {
                     </CardHeader>
                     <CardContent className="space-y-4 text-muted-foreground">
                         <p>
-                            CareerConnect is a proof-of-concept application developed for a hackathon. Our goal is to demonstrate how AI can revolutionize career services in educational institutions. We aim to create a seamless ecosystem where students can find personalized career opportunities, faculty can mentor and track student progress, and industry partners can recruit top talent efficiently.
+                            BrightPath is a proof-of-concept application developed for a hackathon. Our goal is to demonstrate how AI can revolutionize career services in educational institutions. We aim to create a seamless ecosystem where students can find personalized career opportunities, faculty can mentor and track student progress, and industry partners can recruit top talent efficiently.
                         </p>
                         <p>
                             By leveraging generative AI for personalized recommendations and skill gap analysis, we empower students to take control of their career paths and make informed decisions.

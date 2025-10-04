@@ -9,7 +9,7 @@ import {
   ChartTooltipContent,
   ChartConfig,
 } from "@/components/ui/chart";
-import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Cell, PieChart, Pie, Legend, StackedBarChart } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Cell, PieChart, Pie, Legend } from "recharts";
 import { recommendedOpportunities, opportunities, users } from "@/lib/data";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
@@ -172,7 +172,7 @@ export default function SkillGapPage() {
              <CardContent>
                 <ChartContainer config={typeChartConfig} className="min-h-[300px] w-full">
                     <ResponsiveContainer width="100%" height={300}>
-                       <StackedBarChart data={skillDemandByTypeData} layout="vertical" margin={{ left: 20, top: 5, right: 5, bottom: 5 }}>
+                       <BarChart data={skillDemandByTypeData} layout="vertical" margin={{ left: 20, top: 5, right: 5, bottom: 5 }}>
                              <YAxis dataKey="skill" type="category" tickLine={false} axisLine={false} tickMargin={10} width={100} />
                              <XAxis type="number" hide/>
                              <ChartTooltip content={<ChartTooltipContent />} />
@@ -180,7 +180,7 @@ export default function SkillGapPage() {
                              <Bar dataKey="Internship" stackId="a" fill="var(--color-Internship)" radius={[4, 0, 0, 4]} />
                              <Bar dataKey="Project" stackId="a" fill="var(--color-Project)" />
                              <Bar dataKey="Workshop" stackId="a" fill="var(--color-Workshop)" radius={[0, 4, 4, 0]} />
-                       </StackedBarChart>
+                       </BarChart>
                     </ResponsiveContainer>
                 </ChartContainer>
             </CardContent>
@@ -249,3 +249,5 @@ export default function SkillGapPage() {
     </div>
   );
 }
+
+    

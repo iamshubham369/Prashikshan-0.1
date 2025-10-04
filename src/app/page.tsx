@@ -96,7 +96,7 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen">
       <main className="flex-1">
-        <section className="relative w-full h-screen flex items-center justify-center text-center bg-cover bg-center" style={{ backgroundImage: "url('https://picsum.photos/seed/fullscreen/1600/1200')" }}>
+        <section className="relative w-full h-screen flex items-center justify-center text-center bg-cover bg-center" style={{ backgroundImage: "url('https://picsum.photos/seed/futuristic%20path/1600/1200')" }}>
             <header className="absolute top-0 left-0 right-0 px-4 lg:px-6 h-16 flex items-center z-10">
               <Link href="#" className="flex items-center justify-center gap-2" prefetch={false}>
                 <Logo className="h-6 w-6 text-white" />

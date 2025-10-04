@@ -39,7 +39,7 @@ export default function BlogPostPage() {
       <h2>5. Networking and Outreach</h2>
       <p>
         AI can also help you identify key people to connect with at your target companies. It can suggest networking messages and help you stay organized as you build professional relationships, turning a tedious process into a strategic advantage.
-      p>
+      </p>
     </article>
   );
 }

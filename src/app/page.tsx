@@ -95,26 +95,26 @@ const blogPosts = [
 export default function Home() {
   return (
     <div className="flex flex-col min-h-screen">
+      <header className="fixed top-0 left-0 right-0 px-4 lg:px-6 h-16 flex items-center z-50 bg-background/20 backdrop-blur-sm">
+        <Link href="#" className="flex items-center justify-center gap-2" prefetch={false}>
+          <Logo className="h-6 w-6 text-white" />
+          <span className="text-xl font-bold font-headline tracking-tight text-white">BrightPath</span>
+        </Link>
+        <nav className="ml-auto flex gap-4 sm:gap-6">
+          <Button asChild variant="ghost" className="text-white hover:bg-white/10 hover:text-white">
+            <Link href="/login">
+              Login
+            </Link>
+          </Button>
+          <Button asChild variant="outline" className="text-white border-white bg-transparent hover:bg-white hover:text-primary">
+            <Link href="/signup">
+              Sign Up <ArrowRight className="ml-2 h-4 w-4" />
+            </Link>
+          </Button>
+        </nav>
+      </header>
       <main className="flex-1">
         <section className="relative w-full h-screen flex items-center justify-center text-center bg-cover bg-center" style={{ backgroundImage: "url('https://picsum.photos/seed/futuristic%20path/1600/1200')" }}>
-            <header className="absolute top-0 left-0 right-0 px-4 lg:px-6 h-16 flex items-center z-10">
-              <Link href="#" className="flex items-center justify-center gap-2" prefetch={false}>
-                <Logo className="h-6 w-6 text-white" />
-                <span className="text-xl font-bold font-headline tracking-tight text-white">BrightPath</span>
-              </Link>
-              <nav className="ml-auto flex gap-4 sm:gap-6">
-                <Button asChild variant="ghost" className="text-white hover:bg-white/10 hover:text-white">
-                  <Link href="/login">
-                    Login
-                  </Link>
-                </Button>
-                <Button asChild variant="outline" className="text-white border-white bg-transparent hover:bg-white hover:text-primary">
-                  <Link href="/signup">
-                    Sign Up <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-              </nav>
-            </header>
             <div className="absolute inset-0 bg-black/50" />
             <div className="relative z-10 container px-4 md:px-6">
                 <div className="flex flex-col items-center space-y-4">

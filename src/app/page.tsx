@@ -1,6 +1,8 @@
 
+
 import { ArrowRight, Briefcase, School, User, Users, Search, Link as LinkIcon, Award, CheckCircle, GraduationCap, Zap, Newspaper } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { Logo } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -73,17 +75,20 @@ const blogPosts = [
     {
         title: "5 Tips for Nailing Your Virtual Interview",
         category: "Career Advice",
-        href: "/blog/5-tips-for-nailing-your-virtual-interview"
+        href: "/blog/5-tips-for-nailing-your-virtual-interview",
+        image: "https://picsum.photos/seed/blog1/600/400"
     },
     {
         title: "The Top In-Demand Tech Skills for 2025",
         category: "Industry Trends",
-        href: "/blog/the-top-in-demand-tech-skills-for-2025"
+        href: "/blog/the-top-in-demand-tech-skills-for-2025",
+        image: "https://picsum.photos/seed/blog2/600/400"
     },
     {
         title: "How to Leverage AI in Your Job Search",
         category: "Technology",
-        href: "/blog/how-to-leverage-ai-in-your-job-search"
+        href: "/blog/how-to-leverage-ai-in-your-job-search",
+        image: "https://picsum.photos/seed/blog3/600/400"
     }
 ]
 
@@ -331,31 +336,43 @@ export default function Home() {
             </div>
         </section>
 
-         <section id="blog" className="w-full py-12 md:py-24 lg:py-32">
-            <div className="container px-4 md:px-6">
-                <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
-                    <div className="inline-block rounded-lg bg-primary/10 px-3 py-1 text-sm text-primary font-medium"><Newspaper className="inline-block mr-2 h-4 w-4"/>From the Blog</div>
-                    <h2 className="text-3xl font-bold font-headline tracking-tighter sm:text-5xl">Career Insights & Advice</h2>
-                    <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed">
-                        Stay ahead with the latest trends, tips, and news from our career experts.
-                    </p>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    {blogPosts.map(post => (
-                        <Card key={post.title} className="flex flex-col">
-                            <CardHeader>
-                                <Badge variant="secondary" className="w-fit">{post.category}</Badge>
-                                <CardTitle className="font-headline text-xl pt-2">{post.title}</CardTitle>
-                            </CardHeader>
-                            <CardContent className="flex-grow flex items-end">
-                                <Button variant="link" asChild className="p-0 mt-4 h-auto">
-                                    <Link href={post.href}>Read More <ArrowRight className="ml-2 h-4 w-4" /></Link>
-                                </Button>
-                            </CardContent>
-                        </Card>
-                    ))}
-                </div>
+        <section id="blog" className="w-full py-12 md:py-24 lg:py-32">
+          <div className="container px-4 md:px-6">
+            <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
+              <div className="inline-block rounded-lg bg-primary/10 px-3 py-1 text-sm text-primary font-medium">
+                <Newspaper className="inline-block mr-2 h-4 w-4" />From the Blog
+              </div>
+              <h2 className="text-3xl font-bold font-headline tracking-tighter sm:text-5xl">Career Insights & Advice</h2>
+              <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed">
+                Stay ahead with the latest trends, tips, and news from our career experts.
+              </p>
             </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {blogPosts.map((post) => (
+                <Link key={post.title} href={post.href} className="group block overflow-hidden rounded-lg">
+                  <Card className="relative w-full h-80 transition-transform duration-300 ease-in-out group-hover:scale-105">
+                    <Image
+                      src={post.image}
+                      alt={post.title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      className="object-cover"
+                    />
+                    <div className="absolute inset-0 bg-black/60 group-hover:bg-black/70 transition-colors" />
+                    <div className="relative h-full flex flex-col justify-end p-6 text-white">
+                      <Badge variant="secondary" className="w-fit mb-2">{post.category}</Badge>
+                      <CardTitle className="font-headline text-xl">{post.title}</CardTitle>
+                      <div className="mt-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <span className="flex items-center text-sm font-semibold">
+                          Read More <ArrowRight className="ml-2 h-4 w-4" />
+                        </span>
+                      </div>
+                    </div>
+                  </Card>
+                </Link>
+              ))}
+            </div>
+          </div>
         </section>
 
       </main>

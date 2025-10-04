@@ -1,6 +1,6 @@
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -12,13 +12,32 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { applications, getOpportunity } from "@/lib/data";
 import type { ApplicationStatus } from "@/lib/types";
-import { Trash2 } from "lucide-react";
+import { Edit, FileText, Lightbulb, Trash2 } from "lucide-react";
+import Link from "next/link";
 
 const statusColors: Record<ApplicationStatus, "default" | "secondary" | "destructive"> = {
     Pending: "secondary",
     Selected: "default",
     Rejected: "destructive"
 }
+
+const applicationTips = [
+    {
+        icon: <Edit className="size-6 text-primary" />,
+        title: "Tailor Your Resume",
+        description: "Customize your resume for each job by highlighting the skills and experiences that are most relevant to the opportunity's requirements."
+    },
+    {
+        icon: <FileText className="size-6 text-primary" />,
+        title: "Write a Strong Cover Letter",
+        description: "A well-written cover letter can make you stand out. Explain why you're a great fit for the role and passionate about the company."
+    },
+    {
+        icon: <Lightbulb className="size-6 text-primary" />,
+        title: "Prepare for Interviews",
+        description: "Research the company, practice common interview questions, and prepare thoughtful questions to ask the interviewer."
+    }
+]
 
 export default function ApplicationsPage() {
   const studentApplications = applications.filter(app => app.studentId === 'user-1');
@@ -66,6 +85,32 @@ export default function ApplicationsPage() {
           </Table>
         </CardContent>
       </Card>
+
+      <div className="mt-12">
+        <div className="flex flex-col items-center justify-center space-y-4 text-center mb-8">
+            <h2 className="text-2xl font-bold font-headline tracking-tighter sm:text-3xl">Application Pro Tips</h2>
+            <p className="max-w-[900px] text-muted-foreground md:text-lg/relaxed">
+                Expert advice to help you stand out and land your dream opportunity.
+            </p>
+        </div>
+         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {applicationTips.map(tip => (
+                <Card key={tip.title}>
+                    <CardHeader className="items-center text-center">
+                        <div className="p-3 rounded-full bg-primary/10 w-fit">
+                            {tip.icon}
+                        </div>
+                        <CardTitle className="font-headline pt-2">{tip.title}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-sm text-muted-foreground text-center">{tip.description}</p>
+                    </CardContent>
+                </Card>
+            ))}
+        </div>
+      </div>
     </div>
   );
 }
+
+    

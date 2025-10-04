@@ -125,6 +125,66 @@ export const users: (Student | Faculty | Industry | Admin)[] = [
     completedWorkshops: 3,
     appliedInternships: 1,
   },
+  {
+    id: "user-13",
+    name: "Aarav Singh",
+    email: "aarav.singh@example.com",
+    role: "student",
+    avatarUrl: "https://i.pravatar.cc/150?u=aarav-singh",
+    department: "Computer Science",
+    skills: ["React Native", "Firebase", "GraphQL"],
+    interests: ["Mobile Development", "Startups"],
+    completedWorkshops: 2,
+    appliedInternships: 3,
+  },
+  {
+    id: "user-14",
+    name: "Ishika Patel",
+    email: "ishika.patel@example.com",
+    role: "student",
+    avatarUrl: "https://i.pravatar.cc/150?u=ishika-patel",
+    department: "Computer Science",
+    skills: ["Angular", "TypeScript", "RxJS"],
+    interests: ["Enterprise Applications", "Frontend Architecture"],
+    completedWorkshops: 4,
+    appliedInternships: 4,
+  },
+  {
+    id: "user-15",
+    name: "Vihaan Reddy",
+    email: "vihaan.reddy@example.com",
+    role: "student",
+    avatarUrl: "https://i.pravatar.cc/150?u=vihaan-reddy",
+    department: "Computer Science",
+    skills: ["Django", "Python", "PostgreSQL"],
+    interests: ["Web Development", "Backend Systems"],
+    completedWorkshops: 1,
+    appliedInternships: 2,
+  },
+  {
+    id: "user-16",
+    name: "Anika Gupta",
+    email: "anika.gupta@example.com",
+    role: "student",
+    avatarUrl: "https://i.pravatar.cc/150?u=anika-gupta",
+    department: "Computer Science",
+    skills: ["C#", ".NET", "Azure"],
+    interests: ["Cloud Computing", "Game Development"],
+    completedWorkshops: 6,
+    appliedInternships: 3,
+  },
+  {
+    id: "user-17",
+    name: "Kabir Sharma",
+    email: "kabir.sharma@example.com",
+    role: "student",
+    avatarUrl: "https://i.pravatar.cc/150?u=kabir-sharma",
+    department: "Computer Science",
+    skills: ["Kotlin", "Android", "Jetpack Compose"],
+    interests: ["Mobile Development", "Android Apps"],
+    completedWorkshops: 3,
+    appliedInternships: 1,
+  }
 ];
 
 export const opportunities: Opportunity[] = [
@@ -188,6 +248,9 @@ export const applications: Application[] = [
   { id: "app-1", studentId: "user-1", opportunityId: "opp-1", status: "Pending", appliedDate: "2024-05-20" },
   { id: "app-2", studentId: "user-1", opportunityId: "opp-4", status: "Selected", appliedDate: "2024-05-18" },
   { id: "app-3", studentId: "user-5", opportunityId: "opp-5", status: "Rejected", appliedDate: "2024-05-15" },
+  { id: "app-4", studentId: "user-1", opportunityId: "opp-2", status: "Selected", appliedDate: "2024-05-22" },
+  { id: "app-5", studentId: "user-1", opportunityId: "opp-3", status: "Pending", appliedDate: "2024-05-23" },
+  { id: "app-6", studentId: "user-1", opportunityId: "opp-6", status: "Selected", appliedDate: "2024-05-24" },
 ];
 
 export const recommendedOpportunities: RecommendedOpportunity[] = [
@@ -234,3 +297,5 @@ export const getAdmin = (id: string) => users.find(u => u.id === id && u.role ==
 export const getStudentsByDepartment = (department: string) => users.filter(u => u.role === 'student' && (u as Student).department === department) as Student[];
 
 export const getOpportunity = (id:string) => opportunities.find(o => o.id === id);
+
+    

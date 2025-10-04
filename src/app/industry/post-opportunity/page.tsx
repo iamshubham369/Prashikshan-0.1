@@ -13,6 +13,9 @@ import { Save, Sparkles, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { generateOpportunityDescription } from "@/ai/flows/generate-opportunity-description";
 import type { Opportunity } from "@/lib/types";
+import { opportunities } from "@/lib/data";
+import { getIndustry } from "@/lib/data";
+
 
 export default function PostOpportunityPage() {
     const { toast } = useToast();
@@ -63,14 +66,24 @@ export default function PostOpportunityPage() {
         }
 
         const requiredSkills = skills.split(',').map(s => s.trim()).filter(s => s);
+        const industryUser = getIndustry("user-3");
         
-        // In a real app, this would be sent to a server.
-        // Here, we'll just show a toast.
-        console.log("New Opportunity:", { title, type, requiredSkills, description });
+        const newOpportunity: Opportunity = {
+            id: `opp-${Date.now()}`,
+            title,
+            type: type as Opportunity['type'],
+            company: industryUser?.company || "New Company",
+            description,
+            requiredSkills,
+            postedBy: industryUser?.id || "user-3"
+        };
+
+        // Add to the in-memory array for front-end demonstration
+        opportunities.unshift(newOpportunity);
 
         toast({
             title: "Opportunity Posted!",
-            description: `The "${title}" opportunity is now visible to students.`,
+            description: `The "${title}" opportunity is now ready for student matching.`,
         });
 
         // Reset form

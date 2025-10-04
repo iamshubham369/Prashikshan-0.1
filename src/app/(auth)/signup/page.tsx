@@ -1,3 +1,7 @@
+
+'use client';
+
+import { useState } from "react";
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -13,6 +17,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import Link from "next/link"
 
 export default function SignupPage() {
+  const [role, setRole] = useState('');
+
   return (
     <Card className="w-full max-w-sm">
       <CardHeader>
@@ -28,7 +34,7 @@ export default function SignupPage() {
         </div>
          <div className="grid gap-2">
           <Label htmlFor="role">I am a...</Label>
-          <Select>
+          <Select onValueChange={setRole}>
             <SelectTrigger id="role">
               <SelectValue placeholder="Select your role" />
             </SelectTrigger>
@@ -50,7 +56,9 @@ export default function SignupPage() {
         </div>
       </CardContent>
       <CardFooter className="flex flex-col gap-4">
-        <Button className="w-full" asChild><Link href="/student">Create account</Link></Button>
+        <Button className="w-full" asChild disabled={!role}>
+            <Link href={role ? `/${role}` : '#'}>Create account</Link>
+        </Button>
         <div className="text-center text-sm">
           Already have an account?{" "}
           <Link href="/login" className="underline">

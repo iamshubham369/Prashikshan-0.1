@@ -1,10 +1,10 @@
 
-import { ArrowRight, Briefcase, School, User, Users, Search, Link as LinkIcon, Award } from "lucide-react";
+import { ArrowRight, Briefcase, School, User, Users, Search, Link as LinkIcon, Award, CheckCircle, GraduationCap, Zap, Newspaper } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { opportunities } from "@/lib/data";
+import { Badge } from "@/components/ui/badge";
 
 const roles = [
   {
@@ -48,6 +48,42 @@ const howItWorks = [
         icon: <Award className="h-8 w-8" />,
         title: "Succeed",
         description: "Build your career path with valuable experience from internships, projects, and skill-building workshops."
+    }
+]
+
+const quickStart = {
+    student: [
+        { title: "Complete Your Profile", description: "Add your skills and interests to get personalized recommendations." },
+        { title: "Browse Recommendations", description: "Explore opportunities selected by AI just for you." },
+        { title: "Apply & Grow", description: "Apply to your first opportunity and start your journey." },
+    ],
+    faculty: [
+        { title: "View Your Students", description: "See the students in your department and track their progress." },
+        { title: "Make Recommendations", description: "Guide students towards promising opportunities." },
+        { title: "Analyze Trends", description: "Use analytics to understand in-demand skills." },
+    ],
+    industry: [
+        { title: "Post an Opportunity", description: "Share your job, project, or workshop with thousands of students." },
+        { title: "Find AI Matches", description: "Discover top candidates perfectly suited for your roles." },
+        { title: "Recruit Top Talent", description: "Connect with and hire the next generation of leaders." },
+    ]
+}
+
+const blogPosts = [
+    {
+        title: "5 Tips for Nailing Your Virtual Interview",
+        category: "Career Advice",
+        href: "#"
+    },
+    {
+        title: "The Top In-Demand Tech Skills for 2025",
+        category: "Industry Trends",
+        href: "#"
+    },
+    {
+        title: "How to Leverage AI in Your Job Search",
+        category: "Technology",
+        href: "#"
     }
 ]
 
@@ -143,26 +179,177 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="featured" className="w-full py-12 md-py-24 lg:py-32">
+        <section id="success-path" className="w-full py-12 md:py-24 lg:py-32 bg-muted">
             <div className="container px-4 md:px-6">
                 <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
-                    <h2 className="text-3xl font-bold font-headline tracking-tighter sm:text-5xl">Featured Opportunities</h2>
+                    <h2 className="text-3xl font-bold font-headline tracking-tighter sm:text-5xl">From Classroom to Career</h2>
                     <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed">
-                        Get a glimpse of the exciting roles available right now on CareerConnect.
+                        See how CareerConnect helps students turn academic knowledge into real-world success.
                     </p>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    {opportunities.slice(0, 3).map(opp => (
-                        <Card key={opp.id}>
-                            <CardHeader>
-                                <CardTitle className="font-headline text-xl">{opp.title}</CardTitle>
-                                <CardDescription>{opp.company} - {opp.type}</CardDescription>
-                            </CardHeader>
-                            <CardContent>
-                                <p className="text-sm text-muted-foreground line-clamp-3">{opp.description}</p>
-                                <Button variant="link" asChild className="p-0 mt-4 h-auto">
-                                    <Link href="#">Learn More <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                <div className="relative">
+                    <div className="absolute left-1/2 h-full w-0.5 bg-border -translate-x-1/2"></div>
+                    <div className="grid grid-cols-1 gap-12">
+                        <div className="flex items-center gap-8">
+                            <div className="w-1/2 flex justify-end">
+                                <Card className="w-full max-w-sm">
+                                    <CardHeader>
+                                        <CardTitle className="font-headline text-xl">Finds a Project</CardTitle>
+                                        <CardDescription>A CS student discovers a challenging backend project on CareerConnect.</CardDescription>
+                                    </CardHeader>
+                                </Card>
+                            </div>
+                            <div className="p-3 rounded-full bg-primary text-primary-foreground z-10">
+                                <GraduationCap className="h-6 w-6"/>
+                            </div>
+                            <div className="w-1/2"></div>
+                        </div>
+                        <div className="flex items-center gap-8">
+                            <div className="w-1/2"></div>
+                             <div className="p-3 rounded-full bg-primary text-primary-foreground z-10">
+                                <CheckCircle className="h-6 w-6"/>
+                            </div>
+                            <div className="w-1/2 flex justify-start">
+                                <Card className="w-full max-w-sm">
+                                    <CardHeader>
+                                        <CardTitle className="font-headline text-xl">Gets Recommended</CardTitle>
+                                        <CardDescription>Their professor notices their work and recommends them for an internship.</CardDescription>
+                                    </CardHeader>
+                                </Card>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-8">
+                             <div className="w-1/2 flex justify-end">
+                                <Card className="w-full max-w-sm">
+                                    <CardHeader>
+                                        <CardTitle className="font-headline text-xl">Lands an Internship</CardTitle>
+                                        <CardDescription>The student aces the interview and lands a summer internship at TechCorp.</CardDescription>
+                                    </CardHeader>
+                                </Card>
+                            </div>
+                             <div className="p-3 rounded-full bg-primary text-primary-foreground z-10">
+                                <Briefcase className="h-6 w-6"/>
+                            </div>
+                           <div className="w-1/2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
 
+        <section id="quick-start" className="w-full py-12 md:py-24 lg:py-32">
+            <div className="container px-4 md:px-6">
+                <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
+                    <h2 className="text-3xl font-bold font-headline tracking-tighter sm:text-5xl">Get Started in Minutes</h2>
+                    <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed">
+                        Follow these simple steps to unlock your potential.
+                    </p>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="font-headline text-xl">For Students</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            {quickStart.student.map((item, index) => (
+                                <div key={item.title} className="flex items-start gap-4">
+                                    <div className="flex items-center justify-center h-8 w-8 rounded-full bg-primary/10 text-primary font-bold">{index + 1}</div>
+                                    <div>
+                                        <h3 className="font-semibold">{item.title}</h3>
+                                        <p className="text-sm text-muted-foreground">{item.description}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </CardContent>
+                    </Card>
+                     <Card>
+                        <CardHeader>
+                            <CardTitle className="font-headline text-xl">For Faculty</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            {quickStart.faculty.map((item, index) => (
+                                <div key={item.title} className="flex items-start gap-4">
+                                    <div className="flex items-center justify-center h-8 w-8 rounded-full bg-primary/10 text-primary font-bold">{index + 1}</div>
+                                    <div>
+                                        <h3 className="font-semibold">{item.title}</h3>
+                                        <p className="text-sm text-muted-foreground">{item.description}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </CardContent>
+                    </Card>
+                     <Card>
+                        <CardHeader>
+                            <CardTitle className="font-headline text-xl">For Industry</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            {quickStart.industry.map((item, index) => (
+                                <div key={item.title} className="flex items-start gap-4">
+                                    <div className="flex items-center justify-center h-8 w-8 rounded-full bg-primary/10 text-primary font-bold">{index + 1}</div>
+                                    <div>
+                                        <h3 className="font-semibold">{item.title}</h3>
+                                        <p className="text-sm text-muted-foreground">{item.description}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
+        </section>
+
+        <section id="gamification" className="w-full py-12 md:py-24 lg:py-32 bg-muted">
+            <div className="container grid items-center gap-8 px-4 md:px-6 lg:grid-cols-2 lg:gap-16">
+                <div className="space-y-4">
+                    <div className="inline-block rounded-lg bg-primary/10 px-3 py-1 text-sm text-primary font-medium">Get Rewarded</div>
+                    <h2 className="text-3xl font-bold font-headline tracking-tighter sm:text-4xl">Make Progress, Earn Points</h2>
+                    <p className="text-muted-foreground md:text-xl/relaxed">
+                        CareerConnect makes career development engaging. Earn points for applying to jobs, completing workshops, and building your profile. Level up your career readiness and stand out to employers.
+                    </p>
+                    <Button asChild size="lg">
+                        <Link href="/signup">Start Earning Now</Link>
+                    </Button>
+                </div>
+                <div className="flex justify-center">
+                    <Card className="max-w-sm w-full shadow-lg">
+                        <CardHeader>
+                            <CardTitle className="font-headline flex items-center gap-2"><Zap className="text-yellow-500"/> Engagement Progress</CardTitle>
+                            <CardDescription>Your activity on the platform earns you points.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                             <div className="flex items-center justify-between mb-2">
+                                <span className="text-sm font-medium text-muted-foreground">Level 1</span>
+                                <span className="text-sm font-bold">75 / 100 Points</span>
+                            </div>
+                            <div className="w-full bg-secondary rounded-full h-4">
+                                <div className="bg-primary h-4 rounded-full" style={{width: "75%"}}></div>
+                            </div>
+                            <p className="text-xs text-muted-foreground mt-2">Apply for one more job to reach Level 2!</p>
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
+        </section>
+
+         <section id="blog" className="w-full py-12 md:py-24 lg:py-32">
+            <div className="container px-4 md:px-6">
+                <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
+                    <div className="inline-block rounded-lg bg-primary/10 px-3 py-1 text-sm text-primary font-medium"><Newspaper className="inline-block mr-2 h-4 w-4"/>From the Blog</div>
+                    <h2 className="text-3xl font-bold font-headline tracking-tighter sm:text-5xl">Career Insights & Advice</h2>
+                    <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed">
+                        Stay ahead with the latest trends, tips, and news from our career experts.
+                    </p>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    {blogPosts.map(post => (
+                        <Card key={post.title} className="flex flex-col">
+                            <CardHeader>
+                                <Badge variant="secondary" className="w-fit">{post.category}</Badge>
+                                <CardTitle className="font-headline text-xl pt-2">{post.title}</CardTitle>
+                            </CardHeader>
+                            <CardContent className="flex-grow flex items-end">
+                                <Button variant="link" asChild className="p-0 mt-4 h-auto">
+                                    <Link href={post.href}>Read More <ArrowRight className="ml-2 h-4 w-4" /></Link>
                                 </Button>
                             </CardContent>
                         </Card>

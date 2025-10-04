@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { PageHeader } from '@/components/shared/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -24,15 +24,19 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { getStudent, opportunities } from '@/lib/data';
 import { ChevronDown, FilePlus, Loader2 } from 'lucide-react';
-import { personalizedOpportunityRecommendations, PersonalizedOpportunityRecommendationsOutput } from '@/ai/flows/personalized-opportunity-recommendations';
+import { personalizedOpportunityRecommendations } from '@/ai/flows/personalized-opportunity-recommendations';
 import { useToast } from '@/hooks/use-toast';
-import type { RecommendedOpportunity } from '@/lib/types';
+import type { RecommendedOpportunity, Opportunity } from '@/lib/types';
 
+type OpportunityType = Opportunity['type'];
 
 export default function RecommendationsPage() {
   const { toast } = useToast();
   const [recommendations, setRecommendations] = useState<RecommendedOpportunity[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [selectedTypes, setSelectedTypes] = useState<Set<OpportunityType>>(
+    new Set(['Internship', 'Workshop', 'Project'])
+  );
 
   useEffect(() => {
     const generateRecommendations = async () => {
@@ -91,6 +95,27 @@ export default function RecommendationsPage() {
     generateRecommendations();
   }, [toast]);
 
+  const handleTypeFilterChange = (type: OpportunityType) => {
+    setSelectedTypes(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(type)) {
+        newSet.delete(type);
+      } else {
+        newSet.add(type);
+      }
+      return newSet;
+    });
+  };
+
+  const filteredRecommendations = useMemo(() => {
+    if (selectedTypes.size === 3) {
+      return recommendations;
+    }
+    return recommendations.filter(rec => selectedTypes.has(rec.type));
+  }, [recommendations, selectedTypes]);
+
+  const opportunityTypes: OpportunityType[] = ['Internship', 'Workshop', 'Project'];
+
 
   return (
     <div>
@@ -107,9 +132,16 @@ export default function RecommendationsPage() {
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>Opportunity Type</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuCheckboxItem checked>Internship</DropdownMenuCheckboxItem>
-            <DropdownMenuCheckboxItem>Workshop</DropdownMenuCheckboxItem>
-            <DropdownMenuCheckboxItem>Project</DropdownMenuCheckboxItem>
+            {opportunityTypes.map(type => (
+              <DropdownMenuCheckboxItem
+                key={type}
+                checked={selectedTypes.has(type)}
+                onCheckedChange={() => handleTypeFilterChange(type)}
+                onSelect={(e) => e.preventDefault()}
+              >
+                {type}
+              </DropdownMenuCheckboxItem>
+            ))}
           </DropdownMenuContent>
         </DropdownMenu>
       </PageHeader>
@@ -134,7 +166,7 @@ export default function RecommendationsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {recommendations.map((opp) => (
+                {filteredRecommendations.map((opp) => (
                   <TableRow key={opp.id}>
                     <TableCell className="font-medium">{opp.title}</TableCell>
                     <TableCell>

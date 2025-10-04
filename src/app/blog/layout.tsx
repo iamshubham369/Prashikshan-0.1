@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 export default function BlogLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex flex-col min-h-screen">
-      <main className="flex-1">
+      <main className="flex-1 flex justify-center">
         <div className="container py-8 md:py-12">
             <div className="mb-8 max-w-4xl mx-auto">
                 <Button asChild variant="outline">

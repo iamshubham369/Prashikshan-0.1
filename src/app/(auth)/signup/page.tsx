@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import Link from "next/link"
 
 export default function SignupPage() {
@@ -24,6 +25,20 @@ export default function SignupPage() {
         <div className="grid gap-2">
           <Label htmlFor="name">Name</Label>
           <Input id="name" placeholder="First Last" required />
+        </div>
+         <div className="grid gap-2">
+          <Label htmlFor="role">I am a...</Label>
+          <Select>
+            <SelectTrigger id="role">
+              <SelectValue placeholder="Select your role" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="student">Student</SelectItem>
+              <SelectItem value="faculty">Faculty</SelectItem>
+              <SelectItem value="industry">Industry Partner</SelectItem>
+              <SelectItem value="admin">Admin</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
         <div className="grid gap-2">
           <Label htmlFor="email">Email</Label>

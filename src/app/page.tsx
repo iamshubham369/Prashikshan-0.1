@@ -95,7 +95,7 @@ const blogPosts = [
 export default function Home() {
   return (
     <div className="flex flex-col min-h-screen">
-      <header className="fixed top-0 left-0 right-0 px-4 lg:px-6 h-16 flex items-center z-50 bg-background/20 backdrop-blur-sm">
+      <header className="fixed top-0 left-0 right-0 px-4 lg:px-6 h-16 flex items-center z-50">
         <Link href="#" className="flex items-center justify-center gap-2" prefetch={false}>
           <Logo className="h-6 w-6 text-white" />
           <span className="text-xl font-bold font-headline tracking-tight text-white">BrightPath</span>

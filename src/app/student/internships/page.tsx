@@ -158,7 +158,7 @@ export default function InternshipsPage() {
             <Card key={index} className="hover:shadow-lg transition-shadow duration-300 ease-in-out hover:-translate-y-1">
             <CardHeader>
                 <div className="flex items-start justify-between">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-lg border bg-muted text-xs font-bold text-muted-foreground">
+                    <div className="flex h-12 px-4 items-center justify-center rounded-lg border bg-muted text-xs font-bold text-muted-foreground">
                         {internship.logoText}
                     </div>
                     <Badge variant="outline" className="flex items-center gap-1.5 text-base">

@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { PageHeader } from '@/components/shared/page-header';
 import { Button } from '@/components/ui/button';
@@ -20,8 +20,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { MoreHorizontal, Send, Eye, Loader2 } from 'lucide-react';
 import { RecommendStudentDialog } from '@/components/faculty/recommend-student-dialog';
-import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
-import { doc, collection, query, where } from 'firebase/firestore';
+import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc, getDoc, collection } from 'firebase/firestore';
 
 export default function FacultyStudentsPage() {
   const { user } = useUser();
@@ -29,6 +29,8 @@ export default function FacultyStudentsPage() {
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
+  const [departmentStudents, setDepartmentStudents] = useState<Student[]>([]);
+  const [studentsLoading, setStudentsLoading] = useState(true);
 
   const facultyProfileRef = useMemoFirebase(() => {
     if (!user) return null;
@@ -36,11 +38,40 @@ export default function FacultyStudentsPage() {
   }, [firestore, user]);
   const { data: faculty, isLoading: facultyLoading } = useDoc<Faculty>(facultyProfileRef);
 
-  const studentsQuery = useMemoFirebase(() => {
-    if (!faculty) return null;
-    return query(collection(firestore, 'users'), where('role', '==', 'student'), where('department', '==', faculty.department));
-  }, [firestore, faculty]);
-  const { data: students, isLoading: studentsLoading } = useCollection<Student>(studentsQuery);
+  const departmentId = faculty?.department?.toLowerCase().replace(/ /g, '-');
+  const departmentRef = useMemoFirebase(() => {
+      if (!departmentId) return null;
+      return doc(firestore, 'departments', departmentId);
+  }, [firestore, departmentId]);
+  const { data: department, isLoading: departmentLoading } = useDoc(departmentRef);
+
+
+  useEffect(() => {
+    if (departmentLoading || !department || !firestore) return;
+
+    const fetchStudents = async () => {
+        setStudentsLoading(true);
+        const studentIds = department.studentIds || [];
+        if (studentIds.length === 0) {
+            setDepartmentStudents([]);
+            setStudentsLoading(false);
+            return;
+        }
+        try {
+            const studentDocs = await Promise.all(
+                studentIds.map((id: string) => getDoc(doc(firestore, 'users', id, 'studentProfiles', id)))
+            );
+            const studentData = studentDocs.map(doc => doc.data() as Student).filter(Boolean);
+            setDepartmentStudents(studentData);
+        } catch (error) {
+            console.error("Error fetching students from department:", error);
+        } finally {
+            setStudentsLoading(false);
+        }
+    };
+
+    fetchStudents();
+  }, [department, departmentLoading, firestore]);
 
   const handleRecommendClick = (student: Student) => {
     setSelectedStudent(student);
@@ -74,7 +105,7 @@ export default function FacultyStudentsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {students && students.length > 0 ? students.map(student => (
+              {departmentStudents && departmentStudents.length > 0 ? departmentStudents.map(student => (
                 <TableRow key={student.id}>
                   <TableCell className="font-medium">
                     <div className="flex items-center gap-3">

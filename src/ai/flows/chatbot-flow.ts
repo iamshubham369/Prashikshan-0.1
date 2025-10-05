@@ -8,20 +8,7 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
-
-export const ChatMessageSchema = z.object({
-  role: z.enum(['user', 'model']),
-  content: z.string(),
-});
-
-export const ChatInputSchema = z.object({
-  history: z.array(ChatMessageSchema),
-});
-export type ChatInput = z.infer<typeof ChatInputSchema>;
-
-export const ChatOutputSchema = z.string();
-export type ChatOutput = z.infer<typeof ChatOutputSchema>;
+import { ChatInputSchema, ChatOutputSchema, type ChatInput, type ChatOutput } from '../schemas/chatbot';
 
 export async function chat(input: ChatInput): Promise<ChatOutput> {
   return chatFlow(input);

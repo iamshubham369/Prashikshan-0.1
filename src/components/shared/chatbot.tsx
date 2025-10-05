@@ -8,11 +8,12 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { chat, type ChatMessageSchema } from '@/ai/flows/chatbot-flow';
+import { chat } from '@/ai/flows/chatbot-flow';
 import { useToast } from '@/hooks/use-toast';
 import { nanoid } from 'nanoid';
 import { cn } from '@/lib/utils';
 import { Logo } from '../icons';
+import type { ChatMessage as ChatMessageType } from '@/ai/schemas/chatbot';
 
 type ChatMessage = {
     id: string;
@@ -50,7 +51,7 @@ export function Chatbot() {
 
     try {
         const historyForAI = messages.map(({role, content}) => ({role, content})).concat({role: 'user', content: input});
-        const botResponse = await chat({ history: historyForAI });
+        const botResponse = await chat({ history: historyForAI as ChatMessageType[] });
         const botMessage: ChatMessage = { id: nanoid(), role: 'model', content: botResponse };
         setMessages(prev => [...prev, botMessage]);
     } catch (error) {

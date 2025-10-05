@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "User": {
@@ -238,6 +239,30 @@
         "id",
         "name"
       ]
+    },
+     "Department": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Department",
+      "type": "object",
+      "description": "Represents an academic department.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the department (e.g., 'computer-science')."
+        },
+        "name": {
+          "type": "string",
+          "description": "The full name of the department (e.g., 'Computer Science')."
+        },
+        "studentIds": {
+          "type": "array",
+          "description": "A list of student user IDs belonging to this department.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": ["id", "name", "studentIds"]
     }
   },
   "auth": {
@@ -387,8 +412,26 @@
             }
           ]
         }
+      },
+      {
+        "path": "/departments/{departmentId}",
+        "definition": {
+          "entityName": "Department",
+          "schema": {
+            "$ref": "#/backend/entities/Department"
+          },
+          "description": "Stores department information, including a list of student IDs. This allows for efficient querying of students by department.",
+          "params": [
+            {
+              "name": "departmentId",
+              "description": "A unique identifier for the department (e.g., 'computer-science')."
+            }
+          ]
+        }
       }
     ],
-    "reasoning": "The Firestore data structure is designed to ensure security, scalability, and ease of debugging, while adhering to the principles of Authorization Independence, Clarity of Intent, DBAC (Database-Based Access Control), and QAPs (Rules are not Filters). It leverages denormalization and structural segregation to achieve these goals.\n\n*   **Authorization Independence:** User roles and memberships are denormalized where necessary to avoid using `get()` calls in security rules. For example, the `opportunities` collection will include the `industryProfileId` field to allow direct association with the industry profile who owns the opportunities. The `Application` collection uses the `studentProfileId` field to associate with student profile.\n\n*   **Structural Segregation:** Each collection houses documents with a homogeneous security posture. User profiles (StudentProfile, FacultyProfile, and IndustryProfile) are stored under the `/users/{userId}` collection to restrict access based on user ID, ensuring private data is properly secured. Separate top-level collections like `opportunities` ensure distinct security rules.\n\n*   **Access Modeling:** Path-based ownership is employed for user-owned data (e.g., user profiles). The Membership Map approach is not applicable in the current set of entities but can be extended if collaborative features are added in the future. Global roles are implemented using the existence of documents in dedicated collections like `/roles_admin/{uid}`.\n\n*   **QAPs (Rules are not Filters):** The structure supports secure `list` operations by ensuring that each collection contains documents with similar access requirements. Segregation of roles and profiles into different collections enables efficient filtering and access control without exposing sensitive data.\n\nThis design ensures that security rules are simple, robust, and easily debuggable, promoting a clear separation of concerns and scalable access control."
+    "reasoning": "The Firestore data structure is designed to ensure security, scalability, and ease of debugging, while adhering to the principles of Authorization Independence, Clarity of Intent, DBAC (Database-Based Access Control), and QAPs (Rules are not Filters). It leverages denormalization and structural segregation to achieve these goals.\n\n*   **Authorization Independence:** User roles and memberships are denormalized where necessary to avoid using `get()` calls in security rules. For example, the `opportunities` collection will include the `industryProfileId` field to allow direct association with the industry profile who owns the opportunities. The `Application` collection uses the `studentProfileId` field to associate with student profile.\n\n*   **Structural Segregation:** Each collection houses documents with a homogeneous security posture. User profiles (StudentProfile, FacultyProfile, and IndustryProfile) are stored under the `/users/{userId}` collection to restrict access based on user ID, ensuring private data is properly secured. Separate top-level collections like `opportunities` ensure distinct security rules.\n\n*   **Access Modeling:** Path-based ownership is employed for user-owned data (e.g., user profiles). The Membership Map approach is not applicable in the current set of entities but can be extended if collaborative features are added in the future. Global roles are implemented using the existence of documents in dedicated collections like `/roles_admin/{uid}`.\n\n*   **QAPs (Rules are not Filters):** The structure supports secure `list` operations by ensuring that each collection contains documents with similar access requirements. Segregation of roles and profiles into different collections enables efficient filtering and access control without exposing sensitive data.\n\n"
   }
 }
+
+    

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
-import { doc, collection, query, where, getDocs } from "firebase/firestore";
+import { doc, collection, query, where, getDocs, getDoc } from "firebase/firestore";
 import type { Faculty, Student, Application } from "@/lib/types";
 import { useEffect, useState } from "react";
 
@@ -17,7 +17,9 @@ export default function FacultyDashboardPage() {
     const { user } = useUser();
     const firestore = useFirestore();
 
+    const [departmentStudents, setDepartmentStudents] = useState<Student[]>([]);
     const [departmentApplications, setDepartmentApplications] = useState<Application[]>([]);
+    const [studentsLoading, setStudentsLoading] = useState(true);
     const [appsLoading, setAppsLoading] = useState(true);
 
     const facultyProfileRef = useMemoFirebase(() => {
@@ -26,35 +28,67 @@ export default function FacultyDashboardPage() {
     }, [firestore, user]);
     const { data: faculty, isLoading: facultyLoading } = useDoc<Faculty>(facultyProfileRef);
 
-    const studentsQuery = useMemoFirebase(() => {
-        if (!faculty) return null;
-        return query(collection(firestore, 'users'), where('role', '==', 'student'), where('department', '==', faculty.department));
-    }, [firestore, faculty]);
-    const { data: students, isLoading: studentsLoading } = useCollection<Student>(studentsQuery);
+    const departmentId = faculty?.department?.toLowerCase().replace(/ /g, '-');
+    const departmentRef = useMemoFirebase(() => {
+        if (!departmentId) return null;
+        return doc(firestore, 'departments', departmentId);
+    }, [firestore, departmentId]);
+    const { data: department, isLoading: departmentLoading } = useDoc(departmentRef);
+
+    useEffect(() => {
+        if (!department) return;
+
+        const fetchStudents = async () => {
+            setStudentsLoading(true);
+            const studentIds = department.studentIds || [];
+            if (studentIds.length === 0) {
+                setDepartmentStudents([]);
+                setStudentsLoading(false);
+                return;
+            }
+            try {
+                const studentDocs = await Promise.all(studentIds.map((id: string) => getDoc(doc(firestore, 'users', id, 'studentProfiles', id))));
+                const studentData = studentDocs.map(doc => doc.data() as Student).filter(Boolean);
+                setDepartmentStudents(studentData);
+            } catch (error) {
+                console.error("Error fetching students from department:", error);
+            } finally {
+                setStudentsLoading(false);
+            }
+        };
+
+        fetchStudents();
+    }, [department, firestore]);
     
     useEffect(() => {
-        if (!students) return;
+        if (departmentStudents.length === 0) {
+            setDepartmentApplications([]);
+            setAppsLoading(false);
+            return;
+        }
 
         const fetchApplications = async () => {
-            if (students.length === 0) {
+            setAppsLoading(true);
+            const studentIds = departmentStudents.map(s => s.id);
+             if (studentIds.length === 0) {
                 setDepartmentApplications([]);
                 setAppsLoading(false);
                 return;
             }
-            
-            // Firestore 'in' query supports up to 30 elements.
-            // For this app, we'll assume departments are smaller than 30.
-            // In a real-world large-scale app, this would require pagination or a different data model.
-            if (students.length > 30) {
-                console.warn("Department has more than 30 students. Application query will be truncated.");
-            }
 
-            const studentIds = students.map(s => s.id).slice(0, 30);
-            const appsQuery = query(collection(firestore, 'applications'), where('studentId', 'in', studentIds));
-            
             try {
-                const querySnapshot = await getDocs(appsQuery);
-                const apps = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Application));
+                // Batch queries for 'in' operator limitation of 30
+                const studentIdChunks = [];
+                for (let i = 0; i < studentIds.length; i += 30) {
+                    studentIdChunks.push(studentIds.slice(i, i + 30));
+                }
+
+                const appPromises = studentIdChunks.map(chunk => 
+                    getDocs(query(collection(firestore, 'applications'), where('studentId', 'in', chunk)))
+                );
+                
+                const querySnapshots = await Promise.all(appPromises);
+                const apps = querySnapshots.flatMap(snapshot => snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Application)));
                 setDepartmentApplications(apps);
             } catch (error) {
                 console.error("Error fetching department applications:", error);
@@ -64,12 +98,12 @@ export default function FacultyDashboardPage() {
         };
 
         fetchApplications();
-    }, [students, firestore]);
+    }, [departmentStudents, firestore]);
 
 
-    const isLoading = facultyLoading || studentsLoading || appsLoading;
+    const isLoading = facultyLoading || departmentLoading || studentsLoading || appsLoading;
 
-    if (isLoading || !faculty || !students) {
+    if (isLoading || !faculty) {
         return <div className="flex items-center justify-center p-8"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
     }
 
@@ -81,7 +115,7 @@ export default function FacultyDashboardPage() {
             />
 
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-8">
-                <StatsCard title="Total Students" value={students.length} icon={<Users />} />
+                <StatsCard title="Total Students" value={departmentStudents.length} icon={<Users />} />
                 <StatsCard title="Students Recommended" value={0} icon={<Check />} description="For new opportunities" />
                 <StatsCard title="Total Applications" value={departmentApplications.length} icon={<BarChart />} description="Across all students" />
                 <StatsCard title="Completed Activities" value={departmentApplications.filter(a => a.status === 'Completed').length} icon={<Check />} description="Internships & workshops" />
@@ -100,7 +134,7 @@ export default function FacultyDashboardPage() {
                     </CardHeader>
                     <CardContent>
                         <div className="space-y-4">
-                            {students.slice(0, 4).map(student => {
+                            {departmentStudents.slice(0, 4).map(student => {
                                 const studentApps = departmentApplications.filter(a => a.studentId === student.id).length;
                                 return (
                                 <div key={student.id} className="flex items-center">
@@ -135,3 +169,5 @@ export default function FacultyDashboardPage() {
         </div>
     )
 }
+
+    

@@ -38,7 +38,7 @@ export function DashboardHeader({ navLinks, user }: DashboardHeaderProps) {
         <nav className="hidden md:flex items-center gap-5 text-sm lg:gap-6">
           <Link href="/" className="flex items-center gap-2 text-lg font-semibold md:text-base mr-4">
             <Logo className="h-6 w-6 text-primary" />
-            <span className="sr-only">BrightPath</span>
+            <span className="sr-only">Prashikshan</span>
           </Link>
           {navLinks.map(link => (
             <Link
@@ -64,7 +64,7 @@ export function DashboardHeader({ navLinks, user }: DashboardHeaderProps) {
             <nav className="grid gap-6 text-lg font-medium">
               <Link href="/" className="flex items-center gap-2 text-lg font-semibold">
                 <Logo className="h-6 w-6 text-primary" />
-                <span className="font-bold">BrightPath</span>
+                <span className="font-bold">Prashikshan</span>
               </Link>
               {navLinks.map(link => (
                 <Link

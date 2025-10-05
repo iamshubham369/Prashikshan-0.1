@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -309,5 +308,3 @@ function SortDropdown() {
     </DropdownMenu>
   );
 }
-
-    

@@ -61,7 +61,7 @@ const faqs = [
 export default function FAQPage() {
     return (
         <div className="flex flex-col min-h-screen">
-            <main className="flex-1">
+            <main className="flex-1 flex items-center justify-center">
                 <div className="container py-12 md:py-24">
                      <div className="max-w-4xl mx-auto">
                         <div className="mb-8">

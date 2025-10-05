@@ -15,7 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { generateOpportunityDescription } from "@/ai/flows/generate-opportunity-description";
 import type { Opportunity, Industry } from "@/lib/types";
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
-import { addDoc, collection } from "firebase/firestore";
+import { addDoc, collection, doc } from "firebase/firestore";
 
 export default function PostOpportunityPage() {
     const { toast } = useToast();

@@ -1,18 +1,44 @@
 
+'use client';
+
 import { PageHeader } from "@/components/shared/page-header";
 import { StatsCard } from "@/components/shared/stats-card";
-import { getFaculty, getStudentsByDepartment } from "@/lib/data";
-import { ArrowRight, BarChart, Check, Users } from "lucide-react";
+import { ArrowRight, BarChart, Check, Users, Loader2 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
+import { doc, collection, query, where } from "firebase/firestore";
+import type { Faculty, Student, Application } from "@/lib/types";
 
 export default function FacultyDashboardPage() {
-    const faculty = getFaculty("user-2");
-    if (!faculty) return null;
+    const { user } = useUser();
+    const firestore = useFirestore();
 
-    const students = getStudentsByDepartment(faculty.department);
+    const facultyProfileRef = useMemoFirebase(() => {
+        if (!user) return null;
+        return doc(firestore, 'users', user.uid, 'facultyProfiles', user.uid);
+    }, [firestore, user]);
+    const { data: faculty, isLoading: facultyLoading } = useDoc<Faculty>(facultyProfileRef);
+
+    const studentsQuery = useMemoFirebase(() => {
+        if (!faculty) return null;
+        return query(collection(firestore, 'users'), where('role', '==', 'student'), where('department', '==', faculty.department));
+    }, [firestore, faculty]);
+    const { data: students, isLoading: studentsLoading } = useCollection<Student>(studentsQuery);
+    
+    // In a real app, you would fetch applications based on your students, this is simplified
+    const { data: applications, isLoading: applicationsLoading } = useCollection<Application>(collection(firestore, 'applications'));
+
+    const isLoading = facultyLoading || studentsLoading || applicationsLoading;
+
+    if (isLoading || !faculty || !students || !applications) {
+        return <div className="flex items-center justify-center p-8"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
+    }
+
+    const studentIds = students.map(s => s.id);
+    const departmentApplications = applications.filter(a => studentIds.includes(a.studentId));
 
     return (
         <div>
@@ -23,9 +49,9 @@ export default function FacultyDashboardPage() {
 
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-8">
                 <StatsCard title="Total Students" value={students.length} icon={<Users />} />
-                <StatsCard title="Students Recommended" value={5} icon={<Check />} description="For new opportunities" />
-                <StatsCard title="Total Applications" value={12} icon={<BarChart />} description="Across all students" />
-                <StatsCard title="Completed Activities" value={8} icon={<Check />} description="Internships & workshops" />
+                <StatsCard title="Students Recommended" value={0} icon={<Check />} description="For new opportunities" />
+                <StatsCard title="Total Applications" value={departmentApplications.length} icon={<BarChart />} description="Across all students" />
+                <StatsCard title="Completed Activities" value={departmentApplications.filter(a => a.status === 'Completed').length} icon={<Check />} description="Internships & workshops" />
             </div>
 
             <div className="grid gap-8 lg:grid-cols-3">
@@ -41,7 +67,9 @@ export default function FacultyDashboardPage() {
                     </CardHeader>
                     <CardContent>
                         <div className="space-y-4">
-                            {students.slice(0, 4).map(student => (
+                            {students.slice(0, 4).map(student => {
+                                const studentApps = departmentApplications.filter(a => a.studentId === student.id).length;
+                                return (
                                 <div key={student.id} className="flex items-center">
                                     <Avatar className="h-9 w-9">
                                         <AvatarImage src={student.avatarUrl} alt={student.name} />
@@ -51,9 +79,9 @@ export default function FacultyDashboardPage() {
                                         <p className="text-sm font-medium leading-none">{student.name}</p>
                                         <p className="text-sm text-muted-foreground">{student.email}</p>
                                     </div>
-                                    <div className="ml-auto font-medium">Applied to {student.appliedInternships}</div>
+                                    <div className="ml-auto font-medium">Applied to {studentApps}</div>
                                 </div>
-                            ))}
+                            )})}
                         </div>
                     </CardContent>
                 </Card>

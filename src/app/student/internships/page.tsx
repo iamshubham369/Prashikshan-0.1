@@ -29,7 +29,7 @@ import { PageHeader } from '@/components/shared/page-header';
 
 const internships = [
   {
-    logo: 'https://api.dicebear.com/8.x/shapes/svg?seed=TechCorp',
+    logoText: 'Developer',
     title: 'Frontend Developer Intern',
     company: 'TechCorp',
     location: 'Remote',
@@ -41,7 +41,7 @@ const internships = [
     credits: 3,
   },
   {
-    logo: 'https://api.dicebear.com/8.x/shapes/svg?seed=Data%20Insights',
+    logoText: 'Scientist',
     title: 'Data Science Intern',
     company: 'Data Insights',
     location: 'Bangalore',
@@ -53,7 +53,7 @@ const internships = [
     credits: 3,
   },
   {
-    logo: 'https://api.dicebear.com/8.x/shapes/svg?seed=CloudNine',
+    logoText: 'Engineer',
     title: 'Cloud Engineering Intern',
     company: 'CloudNine',
     location: 'Remote',
@@ -65,7 +65,7 @@ const internships = [
     credits: 2,
   },
    {
-    logo: 'https://api.dicebear.com/8.x/shapes/svg?seed=InnovaTech',
+    logoText: 'Research',
     title: 'AI Research Intern',
     company: 'InnovaTech',
     location: 'Hyderabad',
@@ -77,7 +77,7 @@ const internships = [
     credits: 3,
   },
   {
-    logo: 'https://api.dicebear.com/8.x/shapes/svg?seed=PixelPerfect',
+    logoText: 'Designer',
     title: 'UI/UX Design Intern',
     company: 'PixelPerfect',
     location: 'Remote',
@@ -89,7 +89,7 @@ const internships = [
     credits: 2,
   },
   {
-    logo: 'https://api.dicebear.com/8.x/shapes/svg?seed=Mobile%20Solutions',
+    logoText: 'Developer',
     title: 'Mobile App Dev Intern',
     company: 'Mobile Solutions',
     location: 'Pune',
@@ -158,13 +158,9 @@ export default function InternshipsPage() {
             <Card key={index} className="hover:shadow-lg transition-shadow duration-300 ease-in-out hover:-translate-y-1">
             <CardHeader>
                 <div className="flex items-start justify-between">
-                    <Image
-                        src={internship.logo}
-                        alt={`${internship.company} logo`}
-                        width={48}
-                        height={48}
-                        className="rounded-lg border p-1"
-                    />
+                    <div className="flex h-12 w-12 items-center justify-center rounded-lg border bg-muted text-xs font-bold text-muted-foreground">
+                        {internship.logoText}
+                    </div>
                     <Badge variant="outline" className="flex items-center gap-1.5 text-base">
                         <CheckCircle className="h-4 w-4 text-green-500" />
                         <span className='font-semibold'>{internship.fitScore}% Fit</span>

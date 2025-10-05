@@ -40,7 +40,7 @@ export default function AddUserPage() {
       name,
       email,
       role: role as Role,
-      avatarUrl: `https://i.pravatar.cc/150?u=${name.split(' ').join('-')}`,
+      avatarUrl: `https://api.dicebear.com/8.x/bottts/svg?seed=${name.split(' ').join('-')}`,
       // Add role-specific properties if necessary
       ...role === 'student' && { department: 'Not Specified', skills: [], interests: [], completedWorkshops: 0, appliedInternships: 0 },
       ...role === 'faculty' && { department: 'Not Specified' },

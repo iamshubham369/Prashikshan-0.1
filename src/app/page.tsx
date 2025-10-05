@@ -82,7 +82,7 @@ export default function Home() {
             if (studentUser) {
                 setUser(studentUser);
             }
-        }, 2000); // Simulate login after 2 seconds
+        }, 1000); // Simulate login
 
         return () => clearTimeout(timer);
     }, []);
@@ -90,10 +90,10 @@ export default function Home() {
 
   return (
     <div className="flex flex-col min-h-screen">
-      <header className="fixed top-0 left-0 right-0 px-4 lg:px-6 h-16 flex items-center z-50">
+      <header className="px-4 lg:px-6 h-16 flex items-center z-50 bg-background/80 backdrop-blur-sm sticky top-0 border-b">
         <Link href="#" className="flex items-center justify-center gap-2" prefetch={false}>
-          <Logo className="h-6 w-6 text-white" />
-          <span className="text-xl font-bold font-headline tracking-tight text-white">Prashikshan</span>
+          <Logo className="h-6 w-6 text-primary" />
+          <span className="text-xl font-bold font-headline tracking-tight text-foreground">Prashikshan</span>
         </Link>
         <nav className="ml-auto flex gap-4 sm:gap-6">
             {user ? (
@@ -128,12 +128,12 @@ export default function Home() {
                 </DropdownMenu>
             ) : (
                 <>
-                    <Button asChild variant="ghost" className="text-white hover:bg-white/10 hover:text-white">
+                    <Button asChild variant="ghost">
                         <Link href="/login">
                         Login
                         </Link>
                     </Button>
-                    <Button asChild variant="outline" className="text-white border-white bg-transparent hover:bg-white hover:text-primary">
+                    <Button asChild>
                         <Link href="/signup">
                         Sign Up <ArrowRight className="ml-2 h-4 w-4" />
                         </Link>
@@ -143,8 +143,8 @@ export default function Home() {
         </nav>
       </header>
       <main className="flex-1">
-        <section className="relative w-full h-screen flex items-center justify-center text-center bg-cover bg-center" style={{ backgroundImage: "url('https://picsum.photos/seed/futuristic%20path/1600/1200')" }}>
-            <div className="absolute inset-0 bg-black/50" />
+        <section className="relative w-full h-[80vh] flex items-center justify-center text-center bg-cover bg-center" style={{ backgroundImage: "url('https://picsum.photos/seed/futuristic%20path/1600/1200')" }}>
+            <div className="absolute inset-0 bg-black/60" />
             <div className="relative z-10 container px-4 md:px-6">
                 <div className="flex flex-col items-center space-y-4">
                     <h1 className="text-4xl font-bold font-headline tracking-tighter sm:text-5xl xl:text-6xl/none text-white">

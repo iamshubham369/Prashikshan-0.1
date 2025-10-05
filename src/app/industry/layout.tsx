@@ -1,6 +1,12 @@
-import { getIndustry } from "@/lib/data";
+
+'use client';
+
+import { useUser, useDoc, useMemoFirebase } from "@/firebase";
 import { Briefcase, FilePlus, LayoutDashboard, Users } from "lucide-react";
 import { DashboardHeader } from "@/components/shared/dashboard-header";
+import { doc } from 'firebase/firestore';
+import { useFirestore } from "@/firebase";
+import type { Industry } from "@/lib/types";
 
 const navLinks = [
   {
@@ -26,10 +32,23 @@ const navLinks = [
 ];
 
 export default function IndustryLayout({ children }: { children: React.ReactNode }) {
-    const industryUser = getIndustry("user-3");
+    const { user, isUserLoading } = useUser();
+    const firestore = useFirestore();
+
+    const industryProfileRef = useMemoFirebase(() => {
+        if (!user) return null;
+        return doc(firestore, 'users', user.uid, 'industryProfiles', user.uid);
+    }, [firestore, user]);
+    
+    const { data: industryUser, isLoading: isProfileLoading } = useDoc<Industry>(industryProfileRef);
+
+
+    if (isUserLoading || isProfileLoading) {
+        return <div>Loading...</div>; // Or a proper loading skeleton
+    }
 
     if (!industryUser) {
-        return <div>Industry user not found</div>;
+        return <div>Industry user not found. Please log in or sign up.</div>;
     }
 
   return (

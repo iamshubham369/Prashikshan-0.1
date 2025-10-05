@@ -26,7 +26,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth, useFirestore } from '@/firebase';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, setDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import type { Role } from '@/lib/types';
 import { Loader2 } from 'lucide-react';
@@ -66,6 +66,7 @@ export default function SignupPage() {
       const user = userCredential.user;
 
       const userDocRef = doc(firestore, 'users', user.uid);
+      
       const userProfileData = {
         id: user.uid,
         name: data.name,
@@ -130,10 +131,16 @@ export default function SignupPage() {
       router.push(`/${data.role}`);
     } catch (error: any) {
       console.error('Signup failed:', error);
+      let description = 'An unexpected error occurred.';
+      if (error.code === 'auth/email-already-in-use') {
+        description = 'This email address is already in use. Please use a different email or log in.';
+      } else {
+        description = error.message;
+      }
       toast({
         variant: 'destructive',
         title: 'Signup Failed',
-        description: error.message || 'An unexpected error occurred.',
+        description,
       });
     } finally {
       setIsLoading(false);

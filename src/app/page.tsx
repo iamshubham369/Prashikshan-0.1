@@ -1,12 +1,20 @@
 
 
-import { ArrowRight, Briefcase, School, User, Users, Search, Link as LinkIcon, Award, CheckCircle, GraduationCap, Zap, Newspaper } from "lucide-react";
+'use client';
+
+import { useState, useEffect } from "react";
+import { ArrowRight, Briefcase, School, User, Users, Search, Link as LinkIcon, Award, CheckCircle, GraduationCap, Zap, Newspaper, LogOut } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { Logo } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { getStudent } from "@/lib/data";
+import type { Student } from "@/lib/types";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+
 
 const roles = [
   {
@@ -93,24 +101,74 @@ const blogPosts = [
 ]
 
 export default function Home() {
+    const [user, setUser] = useState<Student | null>(null);
+
+    useEffect(() => {
+        // In a real app, this would be determined by an auth provider.
+        // For this demo, we'll simulate a logged-in user after a short delay.
+        const timer = setTimeout(() => {
+            const studentUser = getStudent("user-1");
+            if (studentUser) {
+                setUser(studentUser);
+            }
+        }, 2000); // Simulate login after 2 seconds
+
+        return () => clearTimeout(timer);
+    }, []);
+
+
   return (
     <div className="flex flex-col min-h-screen">
-      <header className="fixed top-0 left-0 right-0 px-4 lg:px-6 h-16 flex items-center z-50">
+      <header className="fixed top-0 left-0 right-0 px-4 lg:px-6 h-16 flex items-center z-50 bg-background/20 backdrop-blur-sm">
         <Link href="#" className="flex items-center justify-center gap-2" prefetch={false}>
           <Logo className="h-6 w-6 text-white" />
           <span className="text-xl font-bold font-headline tracking-tight text-white">BrightPath</span>
         </Link>
         <nav className="ml-auto flex gap-4 sm:gap-6">
-          <Button asChild variant="ghost" className="text-white hover:bg-white/10 hover:text-white">
-            <Link href="/login">
-              Login
-            </Link>
-          </Button>
-          <Button asChild variant="outline" className="text-white border-white bg-transparent hover:bg-white hover:text-primary">
-            <Link href="/signup">
-              Sign Up <ArrowRight className="ml-2 h-4 w-4" />
-            </Link>
-          </Button>
+            {user ? (
+                 <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                    <Button variant="secondary" size="icon" className="rounded-full">
+                        <Avatar className="h-8 w-8">
+                        <AvatarImage src={user.avatarUrl} alt={user.name} />
+                        <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        <span className="sr-only">Toggle user menu</span>
+                    </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                    <DropdownMenuLabel className="font-normal">
+                        <div className="flex flex-col space-y-1">
+                        <p className="text-sm font-medium leading-none">{user.name}</p>
+                        <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
+                        </div>
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                        <Link href="/student"><User className="mr-2 h-4 w-4" />Dashboard</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                        <Link href="/profile"><User className="mr-2 h-4 w-4" />Profile</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setUser(null)}>
+                        <LogOut className="mr-2 h-4 w-4" />Log out
+                    </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            ) : (
+                <>
+                    <Button asChild variant="ghost" className="text-white hover:bg-white/10 hover:text-white">
+                        <Link href="/login">
+                        Login
+                        </Link>
+                    </Button>
+                    <Button asChild variant="outline" className="text-white border-white bg-transparent hover:bg-white hover:text-primary">
+                        <Link href="/signup">
+                        Sign Up <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
+                    </Button>
+                </>
+            )}
         </nav>
       </header>
       <main className="flex-1">

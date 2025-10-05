@@ -154,7 +154,7 @@ export default function Home() {
                         Prashikshan is the ultimate platform bridging the gap between academia and industry. Discover tailored opportunities, get personalized recommendations, and kickstart your career.
                     </p>
                     <Button size="lg" asChild>
-                        <Link href="/signup">Get Started Today</Link>
+                        <Link href="#success-path">Get Started Today</Link>
                     </Button>
                 </div>
             </div>

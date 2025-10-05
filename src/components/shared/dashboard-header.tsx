@@ -1,4 +1,5 @@
 
+
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -14,7 +15,7 @@ import {
   DropdownMenuGroup,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Menu, LogOut, User as UserIcon, Bell } from 'lucide-react';
+import { Menu, LogOut, User as UserIcon, Bell, ChevronDown } from 'lucide-react';
 import { Logo } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import type { User, Notification } from '@/lib/types';
@@ -55,6 +56,10 @@ export function DashboardHeader({ navLinks, user }: DashboardHeaderProps) {
   const notifications = allNotifications.filter(n => n.userId === user.id);
   const unreadCount = notifications.filter(n => !n.isRead).length;
 
+  const isStudent = user.role === 'student';
+  const primaryLinks = isStudent ? navLinks.slice(0, 2) : navLinks;
+  const moreLinks = isStudent ? navLinks.slice(2) : [];
+
   return (
     <header className="fixed inset-x-0 top-0 z-50 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
       <div className="flex w-full items-center gap-4">
@@ -63,7 +68,7 @@ export function DashboardHeader({ navLinks, user }: DashboardHeaderProps) {
             <Logo className="h-6 w-6 text-primary" />
             <span className="sr-only">Prashikshan</span>
           </Link>
-          {navLinks.map(link => (
+          {primaryLinks.map(link => (
             <Link
               key={link.href}
               href={link.href}
@@ -75,6 +80,25 @@ export function DashboardHeader({ navLinks, user }: DashboardHeaderProps) {
               {link.label}
             </Link>
           ))}
+          {isStudent && moreLinks.length > 0 && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="text-muted-foreground hover:text-foreground px-0">
+                  More
+                  <ChevronDown className="ml-1 h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start">
+                {moreLinks.map(link => (
+                  <DropdownMenuItem key={link.href} asChild>
+                    <Link href={link.href}>
+                      {link.label}
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
         </nav>
         <Sheet>
           <SheetTrigger asChild>

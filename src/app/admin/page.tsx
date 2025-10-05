@@ -1,55 +1,17 @@
 
-
 'use client';
 import { PageHeader } from "@/components/shared/page-header";
 import { StatsCard } from "@/components/shared/stats-card";
-import { applications, opportunities, users } from "@/lib/data";
-import { Briefcase, Building, FileText, School, Users } from "lucide-react";
+import { Briefcase, Building, FileText, School, Users, Loader2 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, XAxis, Pie, PieChart } from "recharts";
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import type { ApplicationStatus, Role } from "@/lib/types";
-
-const userRoleData = users.reduce((acc, user) => {
-    const role = user.role.charAt(0).toUpperCase() + user.role.slice(1);
-    const existing = acc.find(item => item.role === role);
-    if(existing) {
-        existing.total++;
-    } else {
-        acc.push({ role, total: 1 });
-    }
-    return acc;
-}, [] as { role: string, total: number }[]);
-
-const chartConfig: ChartConfig = {
-    total: {
-      label: "Users",
-      color: "hsl(var(--chart-1))",
-    },
-}
-
-const applicationStatusData = applications.reduce((acc, app) => {
-    const existing = acc.find(item => item.name === app.status);
-    if(existing) {
-        existing.value++;
-    } else {
-        acc.push({ name: app.status, value: 1, fill: `var(--color-${app.status.toLowerCase()})`});
-    }
-    return acc;
-}, [] as { name: ApplicationStatus, value: number, fill: string }[]);
-
-const chartConfigApps: ChartConfig = {
-    value: { label: 'Applications' },
-    pending: { label: 'Pending', color: 'hsl(var(--chart-2))' },
-    selected: { label: 'Selected', color: 'hsl(var(--chart-1))' },
-    rejected: { label: 'Rejected', color: 'hsl(var(--chart-3))' },
-}
-
-const recentUsers = [...users].sort((a,b) => parseInt(b.id.split('-')[1]) - parseInt(a.id.split('-')[1])).slice(0,5);
-const recentOpportunities = [...opportunities].sort((a,b) => parseInt(b.id.split('-')[1]) - parseInt(a.id.split('-')[1])).slice(0,5);
+import type { ApplicationStatus, Role, User, Opportunity, Application } from "@/lib/types";
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { collection } from 'firebase/firestore';
 
 const roleColors: Record<Role, "default" | "secondary" | "outline" | "destructive"> = {
     student: "default",
@@ -58,8 +20,62 @@ const roleColors: Record<Role, "default" | "secondary" | "outline" | "destructiv
     admin: "destructive",
 };
 
-
 export default function AdminDashboardPage() {
+    const firestore = useFirestore();
+
+    const usersQuery = useMemoFirebase(() => collection(firestore, 'users'), [firestore]);
+    const { data: users, isLoading: usersLoading } = useCollection<User>(usersQuery);
+
+    const opportunitiesQuery = useMemoFirebase(() => collection(firestore, 'opportunities'), [firestore]);
+    const { data: opportunities, isLoading: opportunitiesLoading } = useCollection<Opportunity>(opportunitiesQuery);
+
+    const applicationsQuery = useMemoFirebase(() => collection(firestore, 'applications'), [firestore]);
+    const { data: applications, isLoading: applicationsLoading } = useCollection<Application>(applicationsQuery);
+
+    const isLoading = usersLoading || opportunitiesLoading || applicationsLoading;
+
+    if (isLoading || !users || !opportunities || !applications) {
+        return <div className="flex items-center justify-center p-8"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
+    }
+
+    const userRoleData = users.reduce((acc, user) => {
+        const role = user.role.charAt(0).toUpperCase() + user.role.slice(1);
+        const existing = acc.find(item => item.role === role);
+        if(existing) {
+            existing.total++;
+        } else {
+            acc.push({ role, total: 1 });
+        }
+        return acc;
+    }, [] as { role: string, total: number }[]);
+
+    const chartConfig: ChartConfig = {
+        total: {
+          label: "Users",
+          color: "hsl(var(--chart-1))",
+        },
+    }
+
+    const applicationStatusData = applications.reduce((acc, app) => {
+        const existing = acc.find(item => item.name === app.status);
+        if(existing) {
+            existing.value++;
+        } else {
+            acc.push({ name: app.status, value: 1, fill: `var(--color-${app.status.toLowerCase()})`});
+        }
+        return acc;
+    }, [] as { name: ApplicationStatus, value: number, fill: string }[]);
+
+    const chartConfigApps: ChartConfig = {
+        value: { label: 'Applications' },
+        pending: { label: 'Pending', color: 'hsl(var(--chart-2))' },
+        selected: { label: 'Selected', color: 'hsl(var(--chart-1))' },
+        rejected: { label: 'Rejected', color: 'hsl(var(--chart-3))' },
+        completed: { label: 'Completed', color: 'hsl(var(--chart-1))' },
+    }
+
+    const recentUsers = [...users].sort((a, b) => (b as any).createdAt?.seconds - (a as any).createdAt?.seconds).slice(0,5);
+    const recentOpportunities = [...opportunities].sort((a, b) => (b as any).createdAt?.seconds - (a as any).createdAt?.seconds).slice(0,5);
 
     return (
         <div>
@@ -170,7 +186,7 @@ export default function AdminDashboardPage() {
                                             <div className="text-sm text-muted-foreground">{opp.type}</div>
                                         </TableCell>
                                         <TableCell>
-                                           {opp.company}
+                                           {opp.companyName}
                                         </TableCell>
                                     </TableRow>
                                 ))}
@@ -182,3 +198,5 @@ export default function AdminDashboardPage() {
         </div>
     )
 }
+
+    

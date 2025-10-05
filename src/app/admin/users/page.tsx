@@ -1,4 +1,6 @@
 
+'use client';
+
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -11,12 +13,13 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { users } from "@/lib/data";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, Trash, UserPlus } from "lucide-react";
-import type { Role } from "@/lib/types";
+import { MoreHorizontal, Trash, UserPlus, Loader2 } from "lucide-react";
+import type { Role, User } from "@/lib/types";
 import Link from "next/link";
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { collection } from 'firebase/firestore';
 
 const roleColors: Record<Role, "default" | "secondary" | "outline" | "destructive"> = {
     student: "default",
@@ -26,6 +29,14 @@ const roleColors: Record<Role, "default" | "secondary" | "outline" | "destructiv
 };
 
 export default function AdminUsersPage() {
+  const firestore = useFirestore();
+  const usersQuery = useMemoFirebase(() => collection(firestore, 'users'), [firestore]);
+  const { data: users, isLoading } = useCollection<User>(usersQuery);
+
+  if (isLoading) {
+    return <div className="flex items-center justify-center p-8"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
+  }
+
   return (
     <div>
       <PageHeader
@@ -50,7 +61,7 @@ export default function AdminUsersPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {users.map((user) => (
+              {users && users.map((user) => (
                 <TableRow key={user.id}>
                   <TableCell>
                      <div className="flex items-center gap-3">
@@ -94,3 +105,5 @@ export default function AdminUsersPage() {
     </div>
   );
 }
+
+    

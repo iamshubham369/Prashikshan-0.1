@@ -22,10 +22,9 @@ const chatFlow = ai.defineFlow(
   },
   async (input) => {
     const { history } = input;
-    const model = ai.model('googleai/gemini-2.5-flash');
 
     const response = await ai.generate({
-      model,
+      model: 'googleai/gemini-2.5-flash',
       prompt: `You are a helpful assistant for an app called BrightPath. BrightPath connects students with internships, workshops, and projects. It is used by students, faculty, and industry partners. Keep your answers concise and helpful.
 
       Here is the conversation history:

@@ -35,10 +35,10 @@ export default function ProfilePage() {
 
     useEffect(() => {
         if (student) {
-            setName(student.name);
+            setName(student.name || '');
             setEmail(student.email || '');
-            setSkills(student.skills.join(', '));
-            setInterests(student.interests.join(', '));
+            setSkills(student.skills?.join(', ') || '');
+            setInterests(student.interests?.join(', ') || '');
         }
     }, [student]);
 
@@ -82,7 +82,7 @@ export default function ProfilePage() {
     };
     
     if (isUserLoading || isProfileLoading) {
-        return <div>Loading profile...</div>
+        return <div className="flex justify-center items-center h-screen"><Loader2 className="h-8 w-8 animate-spin" /></div>
     }
 
     if (!student) {
@@ -113,7 +113,7 @@ export default function ProfilePage() {
                             </div>
                             <div className="grid gap-2">
                                 <Label>Role</Label>
-                                <Input readOnly disabled value={student.role.charAt(0).toUpperCase() + student.role.slice(1)} />
+                                <Input readOnly disabled value={student.role ? student.role.charAt(0).toUpperCase() + student.role.slice(1) : ''} />
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="skills">Skills</Label>

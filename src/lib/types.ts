@@ -1,3 +1,4 @@
+
 export type Role = "student" | "faculty" | "industry" | "admin";
 
 export type User = {
@@ -20,12 +21,19 @@ export type Opportunity = {
 
 export type ApplicationStatus = "Pending" | "Selected" | "Rejected";
 
+export type LogbookEntry = {
+    id: string;
+    date: string;
+    content: string;
+}
+
 export type Application = {
   id: string;
   studentId: string;
   opportunityId: string;
   status: ApplicationStatus;
   appliedDate: string;
+  logbook: LogbookEntry[];
 };
 
 export type Student = User & {

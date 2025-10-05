@@ -1,5 +1,4 @@
 
-
 import type { Student, Faculty, Industry, Admin, Opportunity, Application, RecommendedOpportunity } from "@/lib/types";
 
 export const users: (Student | Faculty | Industry | Admin)[] = [
@@ -34,7 +33,7 @@ export const users: (Student | Faculty | Industry | Admin)[] = [
   {
     id: "user-4",
     name: "Admin User",
-    email: "admin@careerconnect.com",
+    email: "admin@prashikshan.com",
     role: "admin",
     avatarUrl: "https://i.pravatar.cc/150?u=admin-user",
   },
@@ -246,12 +245,12 @@ export const opportunities: Opportunity[] = [
 ];
 
 export const applications: Application[] = [
-  { id: "app-1", studentId: "user-1", opportunityId: "opp-1", status: "Pending", appliedDate: "2024-05-20" },
-  { id: "app-2", studentId: "user-1", opportunityId: "opp-4", status: "Selected", appliedDate: "2024-05-18" },
-  { id: "app-3", studentId: "user-5", opportunityId: "opp-5", status: "Rejected", appliedDate: "2024-05-15" },
-  { id: "app-4", studentId: "user-1", opportunityId: "opp-2", status: "Selected", appliedDate: "2024-05-22" },
-  { id: "app-5", studentId: "user-1", opportunityId: "opp-3", status: "Pending", appliedDate: "2024-05-23" },
-  { id: "app-6", studentId: "user-1", opportunityId: "opp-6", status: "Selected", appliedDate: "2024-05-24" },
+  { id: "app-1", studentId: "user-1", opportunityId: "opp-1", status: "Pending", appliedDate: "2024-05-20", logbook: [] },
+  { id: "app-2", studentId: "user-1", opportunityId: "opp-4", status: "Selected", appliedDate: "2024-05-18", logbook: [{ id: 'log-1', date: "2024-06-01", content: "Onboarded with the data science team and received project brief." }] },
+  { id: "app-3", studentId: "user-5", opportunityId: "opp-5", status: "Rejected", appliedDate: "2024-05-15", logbook: [] },
+  { id: "app-4", studentId: "user-1", opportunityId: "opp-2", status: "Selected", appliedDate: "2024-05-22", logbook: [] },
+  { id: "app-5", studentId: "user-1", opportunityId: "opp-3", status: "Pending", appliedDate: "2024-05-23", logbook: [] },
+  { id: "app-6", studentId: "user-1", opportunityId: "opp-6", status: "Selected", appliedDate: "2024-05-24", logbook: [] },
 ];
 
 export const recommendedOpportunities: RecommendedOpportunity[] = [
@@ -298,3 +297,4 @@ export const getAdmin = (id: string) => users.find(u => u.id === id && u.role ==
 export const getStudentsByDepartment = (department: string) => users.filter(u => u.role === 'student' && (u as Student).department === department) as Student[];
 
 export const getOpportunity = (id:string) => opportunities.find(o => o.id === id);
+export const getApplication = (id:string) => applications.find(a => a.id === id);

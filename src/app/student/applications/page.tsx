@@ -1,3 +1,4 @@
+
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,7 +13,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { applications, getOpportunity } from "@/lib/data";
 import type { ApplicationStatus } from "@/lib/types";
-import { Edit, FileText, Lightbulb, Trash2 } from "lucide-react";
+import { Edit, FileText, Lightbulb, Trash2, BookOpen } from "lucide-react";
 import Link from "next/link";
 
 const statusColors: Record<ApplicationStatus, "default" | "secondary" | "destructive"> = {
@@ -60,7 +61,7 @@ export default function ApplicationsPage() {
                 <TableHead>Company</TableHead>
                 <TableHead>Date Applied</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead><span className="sr-only">Actions</span></TableHead>
+                <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -76,10 +77,18 @@ export default function ApplicationsPage() {
                       <Badge variant={statusColors[app.status]}>{app.status}</Badge>
                     </TableCell>
                     <TableCell className="text-right">
-                        <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
-                            <Trash2 className="h-4 w-4" />
-                            <span className="sr-only">Withdraw Application</span>
-                        </Button>
+                       <div className="flex items-center justify-end gap-2">
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href={`/student/applications/${app.id}/logbook`}>
+                                    <BookOpen className="mr-2 h-4 w-4" />
+                                    Logbook
+                                </Link>
+                            </Button>
+                            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
+                                <Trash2 className="h-4 w-4" />
+                                <span className="sr-only">Withdraw Application</span>
+                            </Button>
+                       </div>
                     </TableCell>
                   </TableRow>
                 )

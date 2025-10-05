@@ -37,9 +37,7 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  experimental: {
-    serverComponentsExternalPackages: ['framer-motion'],
-  },
+  experimental: {},
 };
 
 export default nextConfig;

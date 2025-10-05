@@ -14,7 +14,7 @@ import { Save, Sparkles, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { generateOpportunityDescription } from "@/ai/flows/generate-opportunity-description";
 import type { Opportunity, Industry } from "@/lib/types";
-import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
+import { useUser, useFirestore, useDoc, useMemoFirebase, FirestorePermissionError, errorEmitter } from "@/firebase";
 import { addDoc, collection, doc } from "firebase/firestore";
 
 export default function PostOpportunityPage() {
@@ -90,10 +90,9 @@ export default function PostOpportunityPage() {
             credits: credits ? Number(credits) : null,
         };
 
-        try {
-            const opportunitiesCollection = collection(firestore, 'opportunities');
-            await addDoc(opportunitiesCollection, newOpportunity);
-
+        const opportunitiesCollection = collection(firestore, 'opportunities');
+        addDoc(opportunitiesCollection, newOpportunity)
+          .then(() => {
             toast({
                 title: "Opportunity Posted!",
                 description: `The "${title}" opportunity is now ready for student matching.`,
@@ -107,17 +106,18 @@ export default function PostOpportunityPage() {
             setCredits('');
             
             router.push('/industry');
-
-        } catch (error) {
-            console.error("Error posting opportunity: ", error);
-             toast({
-                variant: "destructive",
-                title: "Save Failed",
-                description: "Could not post the opportunity. Please try again.",
+          })
+          .catch(async (serverError) => {
+            const permissionError = new FirestorePermissionError({
+              path: opportunitiesCollection.path,
+              operation: 'create',
+              requestResourceData: newOpportunity,
             });
-        } finally {
+            errorEmitter.emit('permission-error', permissionError);
+          })
+          .finally(() => {
             setIsSaving(false);
-        }
+          });
     }
   return (
     <div>

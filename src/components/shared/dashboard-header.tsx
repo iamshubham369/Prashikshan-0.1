@@ -83,7 +83,7 @@ export function DashboardHeader({ navLinks, user }: DashboardHeaderProps) {
           {isStudent && moreLinks.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="text-muted-foreground hover:text-foreground px-0">
+                <Button variant="ghost" className="text-muted-foreground hover:text-foreground px-3 py-2 data-[state=open]:bg-accent data-[state=open]:text-accent-foreground">
                   More
                   <ChevronDown className="ml-1 h-4 w-4" />
                 </Button>

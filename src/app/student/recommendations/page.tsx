@@ -22,31 +22,46 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
-import { getStudent, opportunities, recommendedOpportunities as staticRecommendations } from '@/lib/data';
 import { ChevronDown, FilePlus, Loader2, Award } from 'lucide-react';
 import { personalizedOpportunityRecommendations } from '@/ai/flows/personalized-opportunity-recommendations';
 import { useToast } from '@/hooks/use-toast';
-import type { RecommendedOpportunity, Opportunity } from '@/lib/types';
+import type { RecommendedOpportunity, Opportunity, Student } from '@/lib/types';
+import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
+import { doc, collection } from 'firebase/firestore';
 
 type OpportunityType = Opportunity['type'];
 
 export default function RecommendationsPage() {
   const { toast } = useToast();
+  const { user } = useUser();
+  const firestore = useFirestore();
+
   const [recommendations, setRecommendations] = useState<RecommendedOpportunity[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedTypes, setSelectedTypes] = useState<Set<OpportunityType>>(
     new Set(['Internship', 'Workshop', 'Project'])
   );
+  
+  const studentProfileRef = useMemoFirebase(() => {
+    if (!user) return null;
+    return doc(firestore, 'users', user.uid, 'studentProfiles', user.uid);
+  }, [firestore, user]);
+  const { data: student, isLoading: isStudentLoading } = useDoc<Student>(studentProfileRef);
+  
+  const opportunitiesRef = useMemoFirebase(() => {
+    return collection(firestore, 'opportunities');
+  }, [firestore]);
+  const { data: opportunities, isLoading: areOpportunitiesLoading } = useCollection<Opportunity>(opportunitiesRef);
+
 
   useEffect(() => {
-    const generateRecommendations = async () => {
-      try {
-        // In a real app, this would be fetched from a database
-        const student = getStudent('user-1');
-        if (!student) {
-          throw new Error('Student not found');
-        }
+    if (isStudentLoading || areOpportunitiesLoading || !student || !opportunities) {
+        return;
+    }
 
+    const generateRecommendations = async () => {
+      setIsLoading(true);
+      try {
         const studentProfile = {
           name: student.name,
           department: student.department,
@@ -68,13 +83,11 @@ export default function RecommendationsPage() {
           availableOpportunities,
         });
         
-        // The AI output needs to be mapped to the RecommendedOpportunity type
-        // which includes all fields from Opportunity plus the AI fields.
         const enrichedRecommendations = result.map(rec => {
           const originalOpp = opportunities.find(o => o.title === rec.title && o.company === rec.company);
           return {
-            ...originalOpp!, // Find the original opportunity to get all its details
-            ...rec, // Override with AI-generated data like skillGap and relevanceScore
+            ...originalOpp!,
+            ...rec,
           };
         });
 
@@ -85,16 +98,15 @@ export default function RecommendationsPage() {
         toast({
           variant: 'destructive',
           title: 'AI Recommendation Failed',
-          description: 'Could not generate personalized recommendations. Showing static data as a fallback.',
+          description: 'Could not generate personalized recommendations.',
         });
-        setRecommendations(staticRecommendations);
       } finally {
         setIsLoading(false);
       }
     };
 
     generateRecommendations();
-  }, [toast]);
+  }, [student, opportunities, isStudentLoading, areOpportunitiesLoading, toast]);
 
   const handleTypeFilterChange = (type: OpportunityType) => {
     setSelectedTypes(prev => {

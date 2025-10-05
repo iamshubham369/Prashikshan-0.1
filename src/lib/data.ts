@@ -1,5 +1,6 @@
 
-import type { Student, Faculty, Industry, Admin, Opportunity, Application, RecommendedOpportunity, BlogPost } from "@/lib/types";
+
+import type { Student, Faculty, Industry, Admin, Opportunity, Application, RecommendedOpportunity, BlogPost, Notification } from "@/lib/types";
 
 export const users: (Student | Faculty | Industry | Admin)[] = [
   {
@@ -341,7 +342,26 @@ export const blogPosts: BlogPost[] = [
         image: "https://picsum.photos/seed/interview-prep/600/400",
         description: "Preparation is key to a successful interview. Follow these steps to feel confident and ready."
     }
-]
+];
+
+export const notifications: Notification[] = [
+    // Student Notifications (user-1)
+    { id: 'notif-1', userId: 'user-1', title: 'New Recommendation!', description: 'Dr. Rao recommended you for the Frontend Developer role.', href: '/student/recommendations', createdAt: new Date(Date.now() - 1000 * 60 * 5).toISOString(), isRead: false },
+    { id: 'notif-2', userId: 'user-1', title: 'Application Update', description: 'Your application for Data Scientist was selected!', href: '/student/applications', createdAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(), isRead: false },
+    { id: 'notif-3', userId: 'user-1', title: 'Workshop Reminder', description: 'Your AI/ML Workshop starts tomorrow.', href: '/student/applications', createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(), isRead: true },
+
+    // Faculty Notifications (user-2)
+    { id: 'notif-4', userId: 'user-2', title: 'New Application', description: 'Aanya Sharma applied for the Frontend Developer internship.', href: '/faculty/student/user-1', createdAt: new Date(Date.now() - 1000 * 60 * 30).toISOString(), isRead: false },
+    { id: 'notif-5', userId: 'user-2', title: 'Student Milestone', description: 'Rohan Verma completed an Embedded Systems project.', href: '/faculty/student/user-5', createdAt: new Date(Date.now() - 1000 * 60 * 60 * 5).toISOString(), isRead: true },
+    
+    // Industry Notifications (user-3)
+    { id: 'notif-6', userId: 'user-3', title: 'New Applicant', description: 'You have a new applicant for the Frontend Developer Intern role.', href: '/industry/applications', createdAt: new Date(Date.now() - 1000 * 60 * 15).toISOString(), isRead: false },
+    { id: 'notif-7', userId: 'user-3', title: 'New Student Match', description: 'Aditi Reddy is a 95% match for your Backend Project.', href: '/industry/matches', createdAt: new Date(Date.now() - 1000 * 60 * 60 * 3).toISOString(), isRead: true },
+
+    // Admin Notifications (user-4)
+    { id: 'notif-8', userId: 'user-4', title: 'New User Signup', description: 'A new student, Kabir Sharma, has joined the platform.', href: '/admin/users', createdAt: new Date(Date.now() - 1000 * 60 * 2).toISOString(), isRead: false },
+    { id: 'notif-9', userId: 'user-4', title: 'New Opportunity Posted', description: 'InnovaTech posted a new opportunity: Backend Engineering Project.', href: '/admin/opportunities', createdAt: new Date(Date.now() - 1000 * 60 * 60).toISOString(), isRead: true },
+];
 
 
 export const getStudent = (id: string) => users.find(u => u.id === id && u.role === 'student') as Student | undefined;

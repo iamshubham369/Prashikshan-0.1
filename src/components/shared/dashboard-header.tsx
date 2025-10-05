@@ -11,12 +11,15 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DropdownMenuGroup,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Menu, LogOut, User as UserIcon } from 'lucide-react';
+import { Menu, LogOut, User as UserIcon, Bell } from 'lucide-react';
 import { Logo } from '@/components/icons';
 import { cn } from '@/lib/utils';
-import type { User } from '@/lib/types';
+import type { User, Notification } from '@/lib/types';
+import { notifications as allNotifications } from '@/lib/data';
+import { Badge } from '../ui/badge';
 
 type NavLink = {
   href: string;
@@ -29,8 +32,28 @@ type DashboardHeaderProps = {
   user: User;
 };
 
+function timeAgo(dateString: string) {
+    const date = new Date(dateString);
+    const now = new Date();
+    const seconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+    
+    let interval = seconds / 31536000;
+    if (interval > 1) return Math.floor(interval) + "y ago";
+    interval = seconds / 2592000;
+    if (interval > 1) return Math.floor(interval) + "mo ago";
+    interval = seconds / 86400;
+    if (interval > 1) return Math.floor(interval) + "d ago";
+    interval = seconds / 3600;
+    if (interval > 1) return Math.floor(interval) + "h ago";
+    interval = seconds / 60;
+    if (interval > 1) return Math.floor(interval) + "m ago";
+    return Math.floor(seconds) + "s ago";
+}
+
 export function DashboardHeader({ navLinks, user }: DashboardHeaderProps) {
   const pathname = usePathname();
+  const notifications = allNotifications.filter(n => n.userId === user.id);
+  const unreadCount = notifications.filter(n => !n.isRead).length;
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
@@ -85,6 +108,42 @@ export function DashboardHeader({ navLinks, user }: DashboardHeaderProps) {
           </SheetContent>
         </Sheet>
         <div className="flex items-center gap-4 md:ml-auto">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="icon" className="rounded-full relative">
+                <Bell className="h-5 w-5" />
+                {unreadCount > 0 && (
+                  <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-xs text-destructive-foreground">
+                    {unreadCount}
+                  </span>
+                )}
+                <span className="sr-only">Toggle notifications</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-80">
+              <DropdownMenuLabel>Notifications</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                {notifications.length > 0 ? (
+                  notifications.map(notif => (
+                    <DropdownMenuItem key={notif.id} asChild className="cursor-pointer">
+                      <Link href={notif.href} className="flex items-start gap-3 p-2">
+                        <div className={cn("h-2 w-2 rounded-full mt-1.5", !notif.isRead ? 'bg-primary' : 'bg-transparent')} />
+                        <div className="grid gap-0.5">
+                          <p className="font-medium">{notif.title}</p>
+                          <p className="text-xs text-muted-foreground">{notif.description}</p>
+                          <p className="text-xs text-muted-foreground">{timeAgo(notif.createdAt)}</p>
+                        </div>
+                      </Link>
+                    </DropdownMenuItem>
+                  ))
+                ) : (
+                  <p className="p-4 text-center text-sm text-muted-foreground">No new notifications</p>
+                )}
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="secondary" size="icon" className="rounded-full">

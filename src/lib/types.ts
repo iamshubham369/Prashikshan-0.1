@@ -73,3 +73,13 @@ export type BlogPost = {
   image: string;
   description: string;
 };
+
+export type Notification = {
+  id: string;
+  userId: string;
+  title: string;
+  description: string;
+  href: string;
+  createdAt: string;
+  isRead: boolean;
+};

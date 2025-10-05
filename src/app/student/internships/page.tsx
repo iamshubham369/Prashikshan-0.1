@@ -29,7 +29,7 @@ import { PageHeader } from '@/components/shared/page-header';
 
 const internships = [
   {
-    logo: 'https://api.dicebear.com/8.x/bottts/svg?seed=techcorp',
+    logo: 'https://api.dicebear.com/8.x/initials/svg?seed=TechCorp',
     title: 'Frontend Developer Intern',
     company: 'TechCorp',
     location: 'Remote',
@@ -41,7 +41,7 @@ const internships = [
     credits: 3,
   },
   {
-    logo: 'https://api.dicebear.com/8.x/bottts/svg?seed=datainsights',
+    logo: 'https://api.dicebear.com/8.x/initials/svg?seed=Data%20Insights',
     title: 'Data Science Intern',
     company: 'Data Insights',
     location: 'Bangalore',
@@ -53,7 +53,7 @@ const internships = [
     credits: 3,
   },
   {
-    logo: 'https://api.dicebear.com/8.x/bottts/svg?seed=cloudnine',
+    logo: 'https://api.dicebear.com/8.x/initials/svg?seed=CloudNine',
     title: 'Cloud Engineering Intern',
     company: 'CloudNine',
     location: 'Remote',
@@ -65,7 +65,7 @@ const internships = [
     credits: 2,
   },
    {
-    logo: 'https://api.dicebear.com/8.x/bottts/svg?seed=innovatech',
+    logo: 'https://api.dicebear.com/8.x/initials/svg?seed=InnovaTech',
     title: 'AI Research Intern',
     company: 'InnovaTech',
     location: 'Hyderabad',
@@ -77,7 +77,7 @@ const internships = [
     credits: 3,
   },
   {
-    logo: 'https://api.dicebear.com/8.x/bottts/svg?seed=pixelperfect',
+    logo: 'https://api.dicebear.com/8.x/initials/svg?seed=PixelPerfect',
     title: 'UI/UX Design Intern',
     company: 'PixelPerfect',
     location: 'Remote',
@@ -89,7 +89,7 @@ const internships = [
     credits: 2,
   },
   {
-    logo: 'https://api.dicebear.com/8.x/bottts/svg?seed=mobilesolutions',
+    logo: 'https://api.dicebear.com/8.x/initials/svg?seed=Mobile%20Solutions',
     title: 'Mobile App Dev Intern',
     company: 'Mobile Solutions',
     location: 'Pune',

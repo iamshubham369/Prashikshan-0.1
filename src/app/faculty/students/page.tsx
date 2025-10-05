@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { PageHeader } from '@/components/shared/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -17,7 +18,7 @@ import { getFaculty, getStudentsByDepartment } from '@/lib/data';
 import type { Student } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { MoreHorizontal, Send } from 'lucide-react';
+import { MoreHorizontal, Send, Eye } from 'lucide-react';
 import { RecommendStudentDialog } from '@/components/faculty/recommend-student-dialog';
 
 export default function FacultyStudentsPage() {
@@ -97,6 +98,12 @@ export default function FacultyStudentsPage() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
+                        <DropdownMenuItem asChild>
+                          <Link href={`/faculty/student/${student.id}`}>
+                            <Eye className="mr-2 h-4 w-4" />
+                            View Activity
+                          </Link>
+                        </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleRecommendClick(student)}>
                           <Send className="mr-2 h-4 w-4" />
                           Recommend

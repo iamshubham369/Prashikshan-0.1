@@ -1,5 +1,5 @@
 import { getAdmin } from "@/lib/data";
-import { Briefcase, LayoutDashboard, Users } from "lucide-react";
+import { Briefcase, LayoutDashboard, Users, FileText } from "lucide-react";
 import { DashboardHeader } from "@/components/shared/dashboard-header";
 
 const navLinks = [
@@ -17,6 +17,11 @@ const navLinks = [
     href: "/admin/opportunities",
     label: "Opportunity Mgt.",
     icon: <Briefcase />,
+  },
+   {
+    href: "/admin/applications",
+    label: "Applications",
+    icon: <FileText />,
   },
 ];
 

@@ -10,9 +10,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { opportunities } from "@/lib/data";
+import { opportunities, applications } from "@/lib/data";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, FilePlus, Trash } from "lucide-react";
+import { MoreHorizontal, FilePlus, Trash, Users } from "lucide-react";
+import Link from "next/link";
 
 export default function AdminOpportunitiesPage() {
   return (
@@ -34,12 +35,14 @@ export default function AdminOpportunitiesPage() {
                 <TableHead>Title</TableHead>
                 <TableHead>Company</TableHead>
                 <TableHead>Type</TableHead>
-                <TableHead>Required Skills</TableHead>
+                <TableHead>Applications</TableHead>
                 <TableHead><span className="sr-only">Actions</span></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {opportunities.map((opp) => (
+              {opportunities.map((opp) => {
+                const appCount = applications.filter(a => a.opportunityId === opp.id).length;
+                return (
                 <TableRow key={opp.id}>
                   <TableCell className="font-medium">{opp.title}</TableCell>
                   <TableCell>{opp.company}</TableCell>
@@ -47,9 +50,12 @@ export default function AdminOpportunitiesPage() {
                     <Badge variant="outline">{opp.type}</Badge>
                   </TableCell>
                    <TableCell>
-                    <div className="flex flex-wrap gap-1 max-w-xs">
-                      {opp.requiredSkills.map(skill => <Badge key={skill} variant="secondary">{skill}</Badge>)}
-                    </div>
+                      <Button variant="link" asChild className="p-0 h-auto">
+                        <Link href={`/admin/applications?opportunityId=${opp.id}`}>
+                            <Users className="mr-2 h-4 w-4" />
+                            {appCount}
+                        </Link>
+                      </Button>
                   </TableCell>
                   <TableCell className="text-right">
                      <DropdownMenu>
@@ -70,7 +76,7 @@ export default function AdminOpportunitiesPage() {
                         </DropdownMenu>
                   </TableCell>
                 </TableRow>
-              ))}
+              )})}
             </TableBody>
           </Table>
         </CardContent>

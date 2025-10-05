@@ -29,7 +29,8 @@ export default function FacultyDashboardPage() {
     const { data: students, isLoading: studentsLoading } = useCollection<Student>(studentsQuery);
     
     // In a real app, you would fetch applications based on your students, this is simplified
-    const { data: applications, isLoading: applicationsLoading } = useCollection<Application>(collection(firestore, 'applications'));
+    const applicationsQuery = useMemoFirebase(() => collection(firestore, 'applications'), [firestore]);
+    const { data: applications, isLoading: applicationsLoading } = useCollection<Application>(applicationsQuery);
 
     const isLoading = facultyLoading || studentsLoading || applicationsLoading;
 

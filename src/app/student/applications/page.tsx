@@ -1,4 +1,5 @@
 
+
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -19,7 +20,8 @@ import Link from "next/link";
 const statusColors: Record<ApplicationStatus, "default" | "secondary" | "destructive"> = {
     Pending: "secondary",
     Selected: "default",
-    Rejected: "destructive"
+    Rejected: "destructive",
+    Completed: "default",
 }
 
 const applicationTips = [
@@ -74,7 +76,7 @@ export default function ApplicationsPage() {
                     <TableCell>{opportunity.company}</TableCell>
                     <TableCell>{new Date(app.appliedDate).toLocaleDateString()}</TableCell>
                     <TableCell>
-                      <Badge variant={statusColors[app.status]}>{app.status}</Badge>
+                      <Badge variant={statusColors[app.status]} className={app.status === 'Completed' ? 'bg-green-500/20 text-green-700 border-green-500/30 hover:bg-green-500/30' : ''}>{app.status}</Badge>
                     </TableCell>
                     <TableCell className="text-right">
                        <div className="flex items-center justify-end gap-2">

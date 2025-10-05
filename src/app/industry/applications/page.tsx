@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { applications, getOpportunity, getStudent } from "@/lib/data";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, Check, X } from "lucide-react";
+import { MoreHorizontal, Check, X, Award, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { ApplicationStatus } from "@/lib/types";
 
@@ -20,7 +20,8 @@ import type { ApplicationStatus } from "@/lib/types";
 const statusColors: Record<ApplicationStatus, "default" | "secondary" | "destructive"> = {
     Pending: "secondary",
     Selected: "default",
-    Rejected: "destructive"
+    Rejected: "destructive",
+    Completed: "default",
 }
 
 export default function IndustryApplicationsPage() {
@@ -68,7 +69,7 @@ export default function IndustryApplicationsPage() {
                     <TableCell>{opportunity.title}</TableCell>
                     <TableCell>{new Date(app.appliedDate).toLocaleDateString()}</TableCell>
                      <TableCell>
-                      <Badge variant={statusColors[app.status]}>{app.status}</Badge>
+                      <Badge variant={statusColors[app.status]} className={app.status === 'Completed' ? 'bg-green-500/20 text-green-700 border-green-500/30 hover:bg-green-500/30' : ''}>{app.status}</Badge>
                     </TableCell>
                     <TableCell className="text-right">
                         <DropdownMenu>
@@ -86,6 +87,12 @@ export default function IndustryApplicationsPage() {
                                     <X className="mr-2 h-4 w-4" />
                                     Reject
                                 </DropdownMenuItem>
+                                {app.status === 'Completed' && (
+                                    <DropdownMenuItem disabled>
+                                        <CheckCircle className="mr-2 h-4 w-4" />
+                                        Completed
+                                    </DropdownMenuItem>
+                                )}
                             </DropdownMenuContent>
                         </DropdownMenu>
                     </TableCell>

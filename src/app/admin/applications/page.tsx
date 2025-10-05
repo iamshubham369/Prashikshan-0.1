@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useSearchParams } from 'next/navigation';
@@ -16,7 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { applications, getOpportunity, getStudent, opportunities as allOpportunities } from "@/lib/data";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, Check, X, BookOpen } from "lucide-react";
+import { MoreHorizontal, Check, X, BookOpen, Award } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { ApplicationStatus } from "@/lib/types";
 import Link from 'next/link';
@@ -25,7 +26,8 @@ import Link from 'next/link';
 const statusColors: Record<ApplicationStatus, "default" | "secondary" | "destructive"> = {
     Pending: "secondary",
     Selected: "default",
-    Rejected: "destructive"
+    Rejected: "destructive",
+    Completed: "default"
 }
 
 export default function AdminApplicationsPage() {
@@ -79,7 +81,7 @@ export default function AdminApplicationsPage() {
                     <TableCell>{opp.title}</TableCell>
                     <TableCell>{new Date(app.appliedDate).toLocaleDateString()}</TableCell>
                      <TableCell>
-                      <Badge variant={statusColors[app.status]}>{app.status}</Badge>
+                      <Badge variant={statusColors[app.status]} className={app.status === 'Completed' ? 'bg-green-500/20 text-green-700 border-green-500/30 hover:bg-green-500/30' : ''}>{app.status}</Badge>
                     </TableCell>
                     <TableCell className="text-right">
                         <div className="flex items-center justify-end gap-2">
@@ -104,6 +106,12 @@ export default function AdminApplicationsPage() {
                                         <X className="mr-2 h-4 w-4" />
                                         Reject
                                     </DropdownMenuItem>
+                                    {app.status === 'Selected' && opp.credits && (
+                                         <DropdownMenuItem>
+                                            <Award className="mr-2 h-4 w-4" />
+                                            Award Credits
+                                        </DropdownMenuItem>
+                                    )}
                                 </DropdownMenuContent>
                             </DropdownMenu>
                         </div>

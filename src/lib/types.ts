@@ -1,4 +1,5 @@
 
+
 export type Role = "student" | "faculty" | "industry" | "admin";
 
 export type User = {
@@ -20,7 +21,7 @@ export type Opportunity = {
   credits?: number;
 };
 
-export type ApplicationStatus = "Pending" | "Selected" | "Rejected";
+export type ApplicationStatus = "Pending" | "Selected" | "Rejected" | "Completed";
 
 export type LogbookEntry = {
     id: string;

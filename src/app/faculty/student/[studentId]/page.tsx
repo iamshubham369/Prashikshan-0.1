@@ -1,4 +1,5 @@
 
+
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { PageHeader } from '@/components/shared/page-header';
@@ -15,14 +16,17 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { applications, getStudent, getOpportunity } from '@/lib/data';
 import type { ApplicationStatus } from '@/lib/types';
-import { ArrowLeft, BookOpen } from 'lucide-react';
+import { ArrowLeft, BookOpen, Award, CheckCircle, X, Check } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { MoreHorizontal } from 'lucide-react';
 
 
 const statusColors: Record<ApplicationStatus, "default" | "secondary" | "destructive"> = {
     Pending: "secondary",
     Selected: "default",
-    Rejected: "destructive"
+    Rejected: "destructive",
+    Completed: "default"
 }
 
 
@@ -81,15 +85,46 @@ export default function FacultyStudentDetailPage({ params }: { params: { student
                     <TableCell>{opportunity.company}</TableCell>
                     <TableCell>{new Date(app.appliedDate).toLocaleDateString()}</TableCell>
                     <TableCell>
-                      <Badge variant={statusColors[app.status]}>{app.status}</Badge>
+                      <Badge variant={statusColors[app.status]} className={app.status === 'Completed' ? 'bg-green-500/20 text-green-700 border-green-500/30 hover:bg-green-500/30' : ''}>{app.status}</Badge>
                     </TableCell>
                     <TableCell className="text-right">
-                       <Button variant="outline" size="sm" asChild>
-                            <Link href={`/student/applications/${app.id}/logbook`}>
-                                <BookOpen className="mr-2 h-4 w-4" />
-                                View Logbook
-                            </Link>
-                        </Button>
+                        <div className="flex justify-end items-center gap-2">
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href={`/student/applications/${app.id}/logbook`}>
+                                    <BookOpen className="mr-2 h-4 w-4" />
+                                    View Logbook
+                                </Link>
+                            </Button>
+                             <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="ghost" size="icon">
+                                        <MoreHorizontal className="h-4 w-4" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent>
+                                     <DropdownMenuItem>
+                                        <Check className="mr-2 h-4 w-4" />
+                                        Select
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem>
+                                        <X className="mr-2 h-4 w-4" />
+                                        Reject
+                                    </DropdownMenuItem>
+                                    {app.status === 'Selected' && opportunity.credits && (
+                                         <DropdownMenuItem>
+                                            <Award className="mr-2 h-4 w-4" />
+                                            Award Credits
+                                        </DropdownMenuItem>
+                                    )}
+                                    {app.status === 'Completed' && (
+                                        <DropdownMenuItem disabled>
+                                            <CheckCircle className="mr-2 h-4 w-4" />
+                                            Credits Awarded
+                                        </DropdownMenuItem>
+                                    )}
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        </div>
                     </TableCell>
                   </TableRow>
                 )

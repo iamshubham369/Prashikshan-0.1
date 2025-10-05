@@ -9,13 +9,13 @@ import { ArrowRight } from "lucide-react";
 
 export default function BlogIndexPage() {
     return (
-        <div>
+        <div className="text-center">
             <PageHeader
                 title="Learning Hub"
                 description="Stay ahead with the latest trends, tips, and news from our career experts."
             />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 text-left">
                 {blogPosts.map((post) => (
                     <Link key={post.title} href={post.href} className="group block">
                         <Card className="h-full flex flex-col overflow-hidden transition-transform duration-300 ease-in-out group-hover:scale-105 group-hover:shadow-lg">

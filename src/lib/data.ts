@@ -1,4 +1,5 @@
 
+
 import type { Student, Faculty, Industry, Admin, Opportunity, Application, RecommendedOpportunity } from "@/lib/types";
 
 export const users: (Student | Faculty | Industry | Admin)[] = [

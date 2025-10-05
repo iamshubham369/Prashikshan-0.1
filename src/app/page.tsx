@@ -1,7 +1,7 @@
 
+
 'use client';
 
-import { useState, useEffect } from "react";
 import { ArrowRight, Briefcase, School, User, Users, Search, Link as LinkIcon, Award, CheckCircle, GraduationCap, Zap, Newspaper, LogOut } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -9,10 +9,10 @@ import { Logo } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { getStudent } from "@/lib/data";
-import type { Student } from "@/lib/types";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { useUser, useAuth } from "@/firebase";
+import { signOut } from "firebase/auth";
 
 const howItWorks = [
     {
@@ -72,20 +72,12 @@ const blogPosts = [
 ]
 
 export default function Home() {
-    const [user, setUser] = useState<Student | null>(null);
+    const { user, isUserLoading } = useUser();
+    const auth = useAuth();
 
-    useEffect(() => {
-        // In a real app, this would be determined by an auth provider.
-        // For this demo, we'll simulate a logged-in user after a short delay.
-        const timer = setTimeout(() => {
-            const studentUser = getStudent("user-1");
-            if (studentUser) {
-                setUser(studentUser);
-            }
-        }, 1000); // Simulate login
-
-        return () => clearTimeout(timer);
-    }, []);
+    const handleLogout = async () => {
+        await signOut(auth);
+    };
 
 
   return (
@@ -96,13 +88,15 @@ export default function Home() {
           <span className="text-xl font-bold font-headline tracking-tight text-foreground">Prashikshan</span>
         </Link>
         <nav className="ml-auto flex gap-4 sm:gap-6">
-            {user ? (
+            {isUserLoading ? (
+                <div className="h-10 w-20 animate-pulse bg-muted rounded-md" />
+            ) : user ? (
                  <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                     <Button variant="secondary" size="icon" className="rounded-full">
                         <Avatar className="h-8 w-8">
-                        <AvatarImage src={user.avatarUrl} alt={user.name} />
-                        <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                        <AvatarImage src={user.photoURL ?? `https://api.dicebear.com/8.x/bottts/svg?seed=${user.displayName}`} alt={user.displayName ?? 'User'} />
+                        <AvatarFallback>{user.displayName?.charAt(0) ?? 'U'}</AvatarFallback>
                         </Avatar>
                         <span className="sr-only">Toggle user menu</span>
                     </Button>
@@ -110,7 +104,7 @@ export default function Home() {
                     <DropdownMenuContent align="end">
                     <DropdownMenuLabel className="font-normal">
                         <div className="flex flex-col space-y-1">
-                        <p className="text-sm font-medium leading-none">{user.name}</p>
+                        <p className="text-sm font-medium leading-none">{user.displayName}</p>
                         <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
                         </div>
                     </DropdownMenuLabel>
@@ -121,7 +115,7 @@ export default function Home() {
                     <DropdownMenuItem asChild>
                         <Link href="/profile"><User className="mr-2 h-4 w-4" />Profile</Link>
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setUser(null)}>
+                    <DropdownMenuItem onClick={handleLogout}>
                         <LogOut className="mr-2 h-4 w-4" />Log out
                     </DropdownMenuItem>
                     </DropdownMenuContent>
@@ -393,5 +387,3 @@ export default function Home() {
     </div>
   );
 }
-
-    

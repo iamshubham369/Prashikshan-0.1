@@ -1,157 +1,195 @@
 /**
-  * @description This ruleset enforces a strict user-ownership model for user profiles and a public-read, owner-write model for opportunities and interests.  Admin privileges are granted based on the existence of a document in the `roles_admin` collection.
-  * @dataStructure
-  *   - /users/{userId}: Stores user accounts and links to user profiles.  Only the authenticated user can read/write their own document.
-  *   - /users/{userId}/studentProfiles/{studentProfileId}: Stores student profiles. Only the authenticated user can read/write their own document.
-  *   - /users/{userId}/facultyProfiles/{facultyProfileId}: Stores faculty profiles. Only the authenticated user can read/write their own document.
-  *   - /users/{userId}/industryProfiles/{industryProfileId}: Stores industry profiles. Only the authenticated user can read/write their own document.
-  *   - /opportunities/{opportunityId}: Stores opportunity postings. Any user can read, but only the owning industry profile can create, update, or delete.
-  *   - /applications/{applicationId}: Stores applications. Any user can read, but only the owning student profile can create, update, or delete.
-  *   - /interests/{interestId}: Stores interests. Publicly readable.
-  *   - /roles_admin/{userId}:  If a document exists with a userId, this user is an admin.
-  * @keySecurityDecisions
-  *   - User listing is explicitly denied.
-  *   - All write operations require a verified user identity.
-  *   - Ownership is enforced by matching the authenticated user's UID against the document ID in user-owned collections and an `ownerId` field in public collections.
-  *   - The rules do not enforce a strict schema for data validation during this prototyping phase.
-  * @denormalizationForAuthorization
-  *   - Opportunities documents have an `industryProfileId` field to directly associate them with the industry profile that owns them.  This avoids needing to perform a `get()` operation to verify ownership.
-  *   - Applications documents have a `studentProfileId` field to directly associate them with the student profile that owns them. This avoids needing to perform a `get()` operation to verify ownership.
-  * @structuralSegregation
-  *   - User profiles are stored under `/users/{userId}` to ensure private access, while opportunities and interests are in top-level collections to allow public read access with restricted write access.
-  */
- rules_version = '2';
- service cloud.firestore {
+ * @file Firestore Security Rules
+ * @description This ruleset enforces a strict user-ownership model for personal data and a public-read, owner-write model for opportunities.
+ *
+ * Data Structure:
+ * - /users/{userId}: Stores user accounts, secured by user ID.
+ * - /users/{userId}/{profileType}/{profileId}: Stores user profiles (Student, Faculty, Industry), secured by user ID.
+ * - /opportunities/{opportunityId}: Stores opportunity postings, with public read access and owner-only write access (owner is determined by the `industryProfileId` field).
+ * - /applications/{applicationId}: Stores applications, secured by student ID.
+ * - /interests/{interestId}: Stores interests, publicly accessible.
+ * - /roles_admin/{userId}: Grants admin privileges based on document existence.
+ *
+ * Key Security Decisions:
+ * - User data (profiles) is strictly private and accessible only to the authenticated user.
+ * - Opportunities are publicly readable, but only the owning IndustryProfile can create, update, or delete them.
+ * - Listing of user documents is allowed only for the owner.
+ *
+ * Denormalization for Authorization:
+ * - Opportunities include the `industryProfileId` to enable direct ownership checks without requiring additional reads.
+ * - Applications include the `studentProfileId` to enable direct ownership checks without requiring additional reads.
+ */
+rules_version = '2';
+service cloud.firestore {
   match /databases/{database}/documents {
 
-  function isSignedIn() {
-  	return request.auth != null;
-  }
+    /**
+     * @description Secure user accounts. Only the authenticated user can read or write their own account.
+     * @path /users/{userId}
+     * @allow (create) User with matching auth UID can create their account.
+     * @allow (get, list, update, delete) Authenticated user can access their own account.
+     * @deny (create, update, delete) Any other user cannot access this data.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+      function isSignedIn() {
+        return request.auth != null;
+      }
 
-  function isOwner(userId) {
-  	return isSignedIn() && request.auth.uid == userId;
-  }
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isSignedIn() && isOwner(userId) && resource.data.id == userId;
+      allow delete: if isSignedIn() && isOwner(userId) && resource.data.id == userId;
+    }
 
-  function isExistingOwner(userId) {
-  	return isOwner(userId) && resource != null;
-  }
+    /**
+     * @description Secure student profiles. Only the authenticated user can read or write their own profile.
+     * @path /users/{userId}/studentProfiles/{studentProfileId}
+     * @allow (create) User with matching auth UID can create their profile.
+     * @allow (get, list, update, delete) Authenticated user can access their own profile.
+     * @deny (create, update, delete) Any other user cannot access this data.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId}/studentProfiles/{studentProfileId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+      function isSignedIn() {
+        return request.auth != null;
+      }
 
-  function isAdmin() {
-    return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
-  }
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isSignedIn() && isOwner(userId) && resource.data.id == userId;
+      allow delete: if isSignedIn() && isOwner(userId) && resource != null && resource.data.id == userId;
+    }
 
-  /**
-   * @description Allows a user to read and write their own user document.
-   * @path /users/{userId}
-   * @allow (get, create, update, delete) - User with UID 'user123' can read/write document /users/user123
-   * @deny (get, create, update, delete) - User with UID 'user456' cannot read/write document /users/user123
-   * @principle Enforces document ownership for writes.
-   */
-   match /users/{userId} {
-    allow get: if isOwner(userId);
-    allow list: if false;
-    allow create: if isOwner(userId);
-    allow update: if isExistingOwner(userId);
-    allow delete: if isExistingOwner(userId);
-   }
+    /**
+     * @description Secure faculty profiles. Only the authenticated user can read or write their own profile.
+     * @path /users/{userId}/facultyProfiles/{facultyProfileId}
+     * @allow (create) User with matching auth UID can create their profile.
+     * @allow (get, list, update, delete) Authenticated user can access their own profile.
+     * @deny (create, update, delete) Any other user cannot access this data.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId}/facultyProfiles/{facultyProfileId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+      function isSignedIn() {
+        return request.auth != null;
+      }
 
-   /**
-    * @description Allows a user to read and write their own student profile document.
-    * @path /users/{userId}/studentProfiles/{studentProfileId}
-    * @allow (get, create, update, delete) - User with UID 'user123' can read/write document /users/user123/studentProfiles/user123
-    * @deny (get, create, update, delete) - User with UID 'user456' cannot read/write document /users/user123/studentProfiles/user123
-    * @principle Enforces document ownership for writes and validates the ID.
-    */
-   match /users/{userId}/studentProfiles/{studentProfileId} {
-    allow get: if isOwner(userId) && userId == studentProfileId;
-    allow list: if isOwner(userId);
-    allow create: if isOwner(userId) && request.resource.data.id == userId;
-    allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
-    allow delete: if isExistingOwner(userId);
-   }
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isSignedIn() && isOwner(userId) && resource.data.id == userId;
+      allow delete: if isSignedIn() && isOwner(userId) && resource != null && resource.data.id == userId;
+    }
 
-   /**
-    * @description Allows a user to read and write their own faculty profile document.
-    * @path /users/{userId}/facultyProfiles/{facultyProfileId}
-    * @allow (get, create, update, delete) - User with UID 'user123' can read/write document /users/user123/facultyProfiles/user123
-    * @deny (get, create, update, delete) - User with UID 'user456' cannot read/write document /users/user123/facultyProfiles/user123
-    * @principle Enforces document ownership for writes and validates the ID.
-    */
-   match /users/{userId}/facultyProfiles/{facultyProfileId} {
-    allow get: if isOwner(userId) && userId == facultyProfileId;
-    allow list: if isOwner(userId);
-    allow create: if isOwner(userId) && request.resource.data.id == userId;
-    allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
-    allow delete: if isExistingOwner(userId);
-   }
+    /**
+     * @description Secure industry profiles. Only the authenticated user can read or write their own profile.
+     * @path /users/{userId}/industryProfiles/{industryProfileId}
+     * @allow (create) User with matching auth UID can create their profile.
+     * @allow (get, list, update, delete) Authenticated user can access their own profile.
+     * @deny (create, update, delete) Any other user cannot access this data.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId}/industryProfiles/{industryProfileId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+      function isSignedIn() {
+        return request.auth != null;
+      }
 
-   /**
-    * @description Allows a user to read and write their own industry profile document.
-    * @path /users/{userId}/industryProfiles/{industryProfileId}
-    * @allow (get, create, update, delete) - User with UID 'user123' can read/write document /users/user123/industryProfiles/user123
-    * @deny (get, create, update, delete) - User with UID 'user456' cannot read/write document /users/user123/industryProfiles/user123
-    * @principle Enforces document ownership for writes and validates the ID.
-    */
-   match /users/{userId}/industryProfiles/{industryProfileId} {
-    allow get: if isOwner(userId) && userId == industryProfileId;
-    allow list: if isOwner(userId);
-    allow create: if isOwner(userId) && request.resource.data.id == userId;
-    allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
-    allow delete: if isExistingOwner(userId);
-   }
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isSignedIn() && isOwner(userId) && resource.data.id == userId;
+      allow delete: if isSignedIn() && isOwner(userId) && resource != null && resource.data.id == userId;
+    }
 
-   /**
-    * @description Allows anyone to read opportunity postings, but only the owning industry profile can create, update, or delete.
-    * @path /opportunities/{opportunityId}
-    * @allow (get, list) - Any user can read any opportunity.
-    * @allow (create, update, delete) - Only the user whose industryProfileId matches can write.
-    * @deny (create, update, delete) - A user cannot create an opportunity with an industryProfileId that doesn't match their own ID.
-    * @principle Public read with owner-only writes, enforced by the industryProfileId field.
-    */
-   match /opportunities/{opportunityId} {
-    allow get, list: if true;
-    allow create: if isSignedIn() && request.resource.data.industryProfileId != null;
-    allow update: if isSignedIn() && request.resource.data.industryProfileId == resource.data.industryProfileId && resource != null;
-    allow delete: if isSignedIn() && resource.data.industryProfileId == resource.data.industryProfileId && resource != null;
-   }
+    /**
+     * @description Secure opportunity postings. Publicly readable, but only the owner (IndustryProfile) can create, update, or delete.
+     * @path /opportunities/{opportunityId}
+     * @allow (get, list) Any user can read opportunities.
+     * @allow (create) Only the owner (IndustryProfile) can create an opportunity, with matching industryProfileId.
+     * @allow (update, delete) Only the owner (IndustryProfile) can update or delete an opportunity.
+     * @deny (create, update, delete) If not the owner, deny all write operations.
+     * @principle Public read access with owner-only writes, enforced via the industryProfileId.
+     */
+    match /opportunities/{opportunityId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      function isOwner(industryProfileId) {
+        return request.auth != null && industryProfileId == request.auth.uid;
+      }
 
-   /**
-    * @description Allows anyone to read applications, but only the owning student profile can create, update, or delete.
-    * @path /applications/{applicationId}
-    * @allow (get, list) - Any user can read any application.
-    * @allow (create, update, delete) - Only the user whose studentProfileId matches can write.
-    * @deny (create, update, delete) - A user cannot create an application with a studentProfileId that doesn't match their own ID.
-    * @principle Public read with owner-only writes, enforced by the studentProfileId field.
-    */
-   match /applications/{applicationId} {
-    allow get, list: if true;
-    allow create: if isSignedIn() && request.resource.data.studentProfileId != null;
-    allow update: if isSignedIn() && request.resource.data.studentProfileId == resource.data.studentProfileId && resource != null;
-    allow delete: if isSignedIn() && resource.data.studentProfileId == resource.data.studentProfileId && resource != null;
-   }
+      allow get, list: if true;
+      allow create: if isSignedIn() && isOwner(request.resource.data.industryProfileId);
+      allow update: if isSignedIn() && isOwner(resource.data.industryProfileId) && resource != null;
+      allow delete: if isSignedIn() && isOwner(resource.data.industryProfileId) && resource != null;
+    }
 
-   /**
-    * @description Allows anyone to read interests.
-    * @path /interests/{interestId}
-    * @allow (get, list) - Any user can read any interest.
-    * @deny (create, update, delete) - No one can create, update, or delete interests.
-    * @principle Public read, no writes allowed.
-    */
-   match /interests/{interestId} {
-    allow get, list: if true;
-    allow create, update, delete: if false;
-   }
-   
-   /**
-    * @description Allows admin role to be created based on UID.
-    * @path /roles_admin/{userId}
-    */
+    /**
+     * @description Secure applications. Access is controlled based on the studentProfileId field.
+     * @path /applications/{applicationId}
+     * @allow (get, list) Any user can read applications.
+     * @allow (create) A user can create an application if they own the associated student profile.
+     * @allow (update, delete) Only the owner (StudentProfile) can update or delete an application.
+     * @deny (create, update, delete) If not the owner, deny all write operations.
+     * @principle Enforces ownership via the studentProfileId field.
+     */
+    match /applications/{applicationId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      function isOwner(studentProfileId) {
+        return request.auth != null && studentProfileId == request.auth.uid;
+      }
+
+      allow get, list: if true;
+      allow create: if isSignedIn() && isOwner(request.resource.data.studentProfileId);
+      allow update: if isSignedIn() && isOwner(resource.data.studentProfileId) && resource != null;
+      allow delete: if isSignedIn() && isOwner(resource.data.studentProfileId) && resource != null;
+    }
+
+    /**
+     * @description Interests are publicly accessible.
+     * @path /interests/{interestId}
+     * @allow (get, list) Any user can read interests.
+     * @deny (create, update, delete) No one can create, update, or delete interests.
+     * @principle Public read access, no write access.
+     */
+    match /interests/{interestId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description Marks a user as an admin.  The existence of a document in this collection grants admin privileges.
+     * @path /roles_admin/{userId}
+     */
     match /roles_admin/{userId} {
-     allow get: if isAdmin();
-     allow list: if false;
-     allow create: if isAdmin();
-     allow update: if false;
-     allow delete: if isAdmin();
-   }
+       function isSignedIn() {
+        return request.auth != null;
+      }
+      function isAdmin(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      allow get: if isSignedIn() && isAdmin(userId);
+      allow list: if false;
+      allow create: if isSignedIn() && isAdmin(userId);
+      allow update: if false;
+      allow delete: if isSignedIn() && isAdmin(userId);
+    }
   }
- }
+}

@@ -96,6 +96,13 @@
           "items": {
             "type": "string"
           }
+        },
+        "studentIds": {
+          "type": "array",
+          "description": "A list of student user IDs belonging to this faculty's department.",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "required": [
@@ -239,30 +246,6 @@
         "id",
         "name"
       ]
-    },
-     "Department": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Department",
-      "type": "object",
-      "description": "Represents an academic department.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the department (e.g., 'computer-science')."
-        },
-        "name": {
-          "type": "string",
-          "description": "The full name of the department (e.g., 'Computer Science')."
-        },
-        "studentIds": {
-          "type": "array",
-          "description": "A list of student user IDs belonging to this department.",
-          "items": {
-            "type": "string"
-          }
-        }
-      },
-      "required": ["id", "name", "studentIds"]
     }
   },
   "auth": {
@@ -409,22 +392,6 @@
             {
               "name": "userId",
               "description": "The Firebase Auth UID of the admin user."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/departments/{departmentId}",
-        "definition": {
-          "entityName": "Department",
-          "schema": {
-            "$ref": "#/backend/entities/Department"
-          },
-          "description": "Stores department information, including a list of student IDs. This allows for efficient querying of students by department.",
-          "params": [
-            {
-              "name": "departmentId",
-              "description": "A unique identifier for the department (e.g., 'computer-science')."
             }
           ]
         }

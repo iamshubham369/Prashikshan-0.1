@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { PageHeader } from '@/components/shared/page-header';
 import { Button } from '@/components/ui/button';
@@ -21,7 +21,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { MoreHorizontal, Send, Eye, Loader2 } from 'lucide-react';
 import { RecommendStudentDialog } from '@/components/faculty/recommend-student-dialog';
 import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
-import { doc, getDoc, collection } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
 
 export default function FacultyStudentsPage() {
   const { user } = useUser();
@@ -38,25 +38,19 @@ export default function FacultyStudentsPage() {
   }, [firestore, user]);
   const { data: faculty, isLoading: facultyLoading } = useDoc<Faculty>(facultyProfileRef);
 
-  const departmentId = faculty?.department?.toLowerCase().replace(/ /g, '-');
-  const departmentRef = useMemoFirebase(() => {
-      if (!departmentId) return null;
-      return doc(firestore, 'departments', departmentId);
-  }, [firestore, departmentId]);
-  const { data: department, isLoading: departmentLoading } = useDoc(departmentRef);
-
+  const studentIds = useMemo(() => faculty?.studentIds || [], [faculty]);
 
   useEffect(() => {
-    if (departmentLoading || !department || !firestore) return;
+    if (facultyLoading) return;
+    
+    if (studentIds.length === 0) {
+        setDepartmentStudents([]);
+        setStudentsLoading(false);
+        return;
+    }
 
     const fetchStudents = async () => {
         setStudentsLoading(true);
-        const studentIds = department.studentIds || [];
-        if (studentIds.length === 0) {
-            setDepartmentStudents([]);
-            setStudentsLoading(false);
-            return;
-        }
         try {
             const studentDocs = await Promise.all(
                 studentIds.map((id: string) => getDoc(doc(firestore, 'users', id, 'studentProfiles', id)))
@@ -64,14 +58,14 @@ export default function FacultyStudentsPage() {
             const studentData = studentDocs.map(doc => doc.data() as Student).filter(Boolean);
             setDepartmentStudents(studentData);
         } catch (error) {
-            console.error("Error fetching students from department:", error);
+            console.error("Error fetching students from faculty profile:", error);
         } finally {
             setStudentsLoading(false);
         }
     };
 
     fetchStudents();
-  }, [department, departmentLoading, firestore]);
+  }, [studentIds, facultyLoading, firestore]);
 
   const handleRecommendClick = (student: Student) => {
     setSelectedStudent(student);
@@ -174,3 +168,5 @@ export default function FacultyStudentsPage() {
     </div>
   );
 }
+
+    

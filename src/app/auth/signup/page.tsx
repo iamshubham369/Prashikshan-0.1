@@ -27,7 +27,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth, useFirestore } from '@/firebase';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { doc, setDoc, arrayUnion } from 'firebase/firestore';
+import { doc, setDoc, arrayUnion, query, where, getDocs, collection, writeBatch } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import type { Role } from '@/lib/types';
 import { Loader2 } from 'lucide-react';
@@ -116,6 +116,7 @@ export default function SignupPage() {
             role: data.role,
             avatarUrl: userProfileData.avatarUrl,
             department: selectedDepartmentName,
+            studentIds: [],
           };
            userProfileData.department = selectedDepartmentName;
           break;
@@ -148,11 +149,23 @@ export default function SignupPage() {
       await setDoc(profileDocRef, profileData);
 
       if (data.role === 'student' && data.department) {
-        const departmentDocRef = doc(firestore, 'departments', data.department);
-        await setDoc(departmentDocRef, { 
-            name: selectedDepartmentName,
-            studentIds: arrayUnion(user.uid) 
-        }, { merge: true });
+        const facultyQuery = query(
+          collection(firestore, 'users'), 
+          where('role', '==', 'faculty'), 
+          where('department', '==', selectedDepartmentName)
+        );
+        const facultyDocs = await getDocs(facultyQuery);
+
+        if(!facultyDocs.empty) {
+            const batch = writeBatch(firestore);
+            facultyDocs.forEach(facultyDoc => {
+                const facultyProfileRef = doc(firestore, 'users', facultyDoc.id, 'facultyProfiles', facultyDoc.id);
+                batch.update(facultyProfileRef, {
+                    studentIds: arrayUnion(user.uid)
+                });
+            });
+            await batch.commit();
+        }
       }
 
       toast({

@@ -11,7 +11,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
 import { doc, collection, query, where, getDocs, getDoc } from "firebase/firestore";
 import type { Faculty, Student, Application } from "@/lib/types";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 
 export default function FacultyDashboardPage() {
     const { user } = useUser();
@@ -28,40 +28,33 @@ export default function FacultyDashboardPage() {
     }, [firestore, user]);
     const { data: faculty, isLoading: facultyLoading } = useDoc<Faculty>(facultyProfileRef);
 
-    const departmentId = faculty?.department?.toLowerCase().replace(/ /g, '-');
-    const departmentRef = useMemoFirebase(() => {
-        if (!departmentId) return null;
-        return doc(firestore, 'departments', departmentId);
-    }, [firestore, departmentId]);
-    const { data: department, isLoading: departmentLoading } = useDoc(departmentRef);
+    const studentIds = useMemo(() => faculty?.studentIds || [], [faculty]);
 
     useEffect(() => {
-        if (!department) return;
+        if (studentIds.length === 0) {
+            setDepartmentStudents([]);
+            setStudentsLoading(false);
+            return;
+        }
 
         const fetchStudents = async () => {
             setStudentsLoading(true);
-            const studentIds = department.studentIds || [];
-            if (studentIds.length === 0) {
-                setDepartmentStudents([]);
-                setStudentsLoading(false);
-                return;
-            }
             try {
                 const studentDocs = await Promise.all(studentIds.map((id: string) => getDoc(doc(firestore, 'users', id, 'studentProfiles', id))));
                 const studentData = studentDocs.map(doc => doc.data() as Student).filter(Boolean);
                 setDepartmentStudents(studentData);
             } catch (error) {
-                console.error("Error fetching students from department:", error);
+                console.error("Error fetching students from faculty profile:", error);
             } finally {
                 setStudentsLoading(false);
             }
         };
 
         fetchStudents();
-    }, [department, firestore]);
+    }, [studentIds, firestore]);
     
     useEffect(() => {
-        if (departmentStudents.length === 0) {
+        if (studentIds.length === 0) {
             setDepartmentApplications([]);
             setAppsLoading(false);
             return;
@@ -69,13 +62,6 @@ export default function FacultyDashboardPage() {
 
         const fetchApplications = async () => {
             setAppsLoading(true);
-            const studentIds = departmentStudents.map(s => s.id);
-             if (studentIds.length === 0) {
-                setDepartmentApplications([]);
-                setAppsLoading(false);
-                return;
-            }
-
             try {
                 // Batch queries for 'in' operator limitation of 30
                 const studentIdChunks = [];
@@ -98,10 +84,10 @@ export default function FacultyDashboardPage() {
         };
 
         fetchApplications();
-    }, [departmentStudents, firestore]);
+    }, [studentIds, firestore]);
 
 
-    const isLoading = facultyLoading || departmentLoading || studentsLoading || appsLoading;
+    const isLoading = facultyLoading || studentsLoading || appsLoading;
 
     if (isLoading || !faculty) {
         return <div className="flex items-center justify-center p-8"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;

@@ -17,6 +17,7 @@ export type Opportunity = {
   description: string;
   requiredSkills: string[];
   postedBy: string; // Industry user ID
+  credits?: number;
 };
 
 export type ApplicationStatus = "Pending" | "Selected" | "Rejected";

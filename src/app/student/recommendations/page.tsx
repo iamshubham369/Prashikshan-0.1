@@ -23,7 +23,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
 import { getStudent, opportunities, recommendedOpportunities as staticRecommendations } from '@/lib/data';
-import { ChevronDown, FilePlus, Loader2 } from 'lucide-react';
+import { ChevronDown, FilePlus, Loader2, Award } from 'lucide-react';
 import { personalizedOpportunityRecommendations } from '@/ai/flows/personalized-opportunity-recommendations';
 import { useToast } from '@/hooks/use-toast';
 import type { RecommendedOpportunity, Opportunity } from '@/lib/types';
@@ -162,6 +162,7 @@ export default function RecommendationsPage() {
                   <TableHead>Company</TableHead>
                   <TableHead>Required Skills</TableHead>
                   <TableHead>Skill Gap</TableHead>
+                  <TableHead>Credits</TableHead>
                   <TableHead className="text-right">Relevance</TableHead>
                   <TableHead><span className="sr-only">Actions</span></TableHead>
                 </TableRow>
@@ -183,6 +184,14 @@ export default function RecommendationsPage() {
                       <div className="flex flex-wrap gap-1 max-w-xs">
                         {opp.skillGap.length > 0 ? opp.skillGap.map(skill => <Badge key={skill} variant="destructive">{skill}</Badge>) : <span className="text-sm text-muted-foreground">None!</span>}
                       </div>
+                    </TableCell>
+                    <TableCell>
+                      {opp.credits && (
+                        <Badge variant="outline" className="flex items-center gap-1.5 w-fit">
+                            <Award className="h-3 w-3" />
+                            {opp.credits}
+                        </Badge>
+                      )}
                     </TableCell>
                     <TableCell className="text-right">
                       <Badge variant={opp.relevanceScore > 90 ? 'default' : 'secondary'}>

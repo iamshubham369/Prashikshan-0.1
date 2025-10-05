@@ -196,6 +196,7 @@ export const opportunities: Opportunity[] = [
     description: "Join our dynamic team to build and maintain our next-generation web applications using React and TypeScript. You will collaborate with UI/UX designers and backend engineers to deliver high-quality features.",
     requiredSkills: ["React", "TypeScript", "CSS", "HTML"],
     postedBy: "user-3",
+    credits: 3,
   },
   {
     id: "opp-2",
@@ -205,6 +206,7 @@ export const opportunities: Opportunity[] = [
     description: "A comprehensive 2-day workshop on the fundamentals of Machine Learning, including hands-on projects with popular libraries like TensorFlow and Scikit-learn.",
     requiredSkills: ["Python", "Machine Learning"],
     postedBy: "user-7",
+    credits: 1,
   },
   {
     id: "opp-3",
@@ -214,6 +216,7 @@ export const opportunities: Opportunity[] = [
     description: "Design and implement a scalable microservices architecture for our new e-commerce platform using Node.js, Express, and Docker.",
     requiredSkills: ["Node.js", "Docker", "Microservices", "REST APIs"],
     postedBy: "user-7",
+    credits: 2,
   },
   {
     id: "opp-4",
@@ -223,6 +226,7 @@ export const opportunities: Opportunity[] = [
     description: "Work with our data science team to analyze large datasets, build predictive models, and generate insights to drive business decisions. Experience with data visualization tools is a plus.",
     requiredSkills: ["Python", "SQL", "Data Analysis", "Machine Learning"],
     postedBy: "user-3",
+    credits: 3,
   },
   {
     id: "opp-5",
@@ -231,7 +235,8 @@ export const opportunities: Opportunity[] = [
     type: "Internship",
     description: "Develop firmware for our new line of IoT devices. You will work with microcontrollers, C++, and real-time operating systems.",
     requiredSkills: ["C++", "Embedded Systems", "RTOS"],
-    postedBy: "user-7"
+    postedBy: "user-7",
+    credits: 3,
   },
   {
     id: "opp-6",
@@ -240,7 +245,8 @@ export const opportunities: Opportunity[] = [
     type: "Workshop",
     description: "Learn the fundamentals of TypeScript, a statically typed superset of JavaScript that enhances code quality and developer productivity.",
     requiredSkills: ["TypeScript", "JavaScript"],
-    postedBy: "user-3"
+    postedBy: "user-3",
+    credits: 1,
   }
 ];
 
@@ -262,6 +268,7 @@ export const recommendedOpportunities: RecommendedOpportunity[] = [
         description: "Join our dynamic team to build and maintain our next-generation web applications using React and TypeScript. You will collaborate with UI/UX designers and backend engineers to deliver high-quality features.",
         requiredSkills: ["React", "TypeScript", "CSS", "HTML"],
         postedBy: "user-3",
+        credits: 3,
         skillGap: ["TypeScript", "CSS"],
         relevanceScore: 92,
     },
@@ -273,6 +280,7 @@ export const recommendedOpportunities: RecommendedOpportunity[] = [
         description: "Work with our data science team to analyze large datasets, build predictive models, and generate insights to drive business decisions. Experience with data visualization tools is a plus.",
         requiredSkills: ["Python", "SQL", "Data Analysis", "Machine Learning"],
         postedBy: "user-3",
+        credits: 3,
         skillGap: ["Data Analysis"],
         relevanceScore: 88,
     },
@@ -284,6 +292,7 @@ export const recommendedOpportunities: RecommendedOpportunity[] = [
         description: "Design and implement a scalable microservices architecture for our new e-commerce platform using Node.js, Express, and Docker.",
         requiredSkills: ["Node.js", "Docker", "Microservices", "REST APIs"],
         postedBy: "user-7",
+        credits: 2,
         skillGap: ["Microservices", "Docker", "REST APIs"],
         relevanceScore: 75,
     }

@@ -23,6 +23,7 @@ export default function PostOpportunityPage() {
     const [type, setType] = useState<Opportunity['type'] | ''>('');
     const [skills, setSkills] = useState('');
     const [description, setDescription] = useState('');
+    const [credits, setCredits] = useState<number | ''>('');
     const [isGenerating, setIsGenerating] = useState(false);
 
     const handleGenerateDescription = async () => {
@@ -75,7 +76,8 @@ export default function PostOpportunityPage() {
             company: industryUser?.company || "New Company",
             description,
             requiredSkills,
-            postedBy: industryUser?.id || "user-3"
+            postedBy: industryUser?.id || "user-3",
+            credits: credits ? Number(credits) : undefined,
         };
 
         // Add to the in-memory array for front-end demonstration
@@ -91,6 +93,7 @@ export default function PostOpportunityPage() {
         setType('');
         setSkills('');
         setDescription('');
+        setCredits('');
     }
   return (
     <div>
@@ -125,10 +128,17 @@ export default function PostOpportunityPage() {
                         </Select>
                     </div>
                 </div>
-                <div className="grid gap-2">
-                    <Label htmlFor="skills">Required Skills</Label>
-                    <Input id="skills" placeholder="e.g., React, Python, Data Analysis (comma-separated)" value={skills} onChange={(e) => setSkills(e.target.value)} required />
-                    <p className="text-sm text-muted-foreground">Enter skills separated by commas.</p>
+                <div className="grid md:grid-cols-2 gap-6">
+                    <div className="grid gap-2">
+                        <Label htmlFor="skills">Required Skills</Label>
+                        <Input id="skills" placeholder="e.g., React, Python, Data Analysis (comma-separated)" value={skills} onChange={(e) => setSkills(e.target.value)} required />
+                        <p className="text-sm text-muted-foreground">Enter skills separated by commas.</p>
+                    </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor="credits">Credits Awarded (Optional)</Label>
+                        <Input id="credits" type="number" placeholder="e.g., 3" value={credits} onChange={(e) => setCredits(e.target.value === '' ? '' : Number(e.target.value))} />
+                        <p className="text-sm text-muted-foreground">The number of academic credits for this opportunity.</p>
+                    </div>
                 </div>
                 <div className="grid gap-2">
                     <div className="flex items-center justify-between">

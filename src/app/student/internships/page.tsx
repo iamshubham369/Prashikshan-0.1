@@ -12,6 +12,7 @@ import {
   Briefcase,
   Laptop,
   CheckCircle,
+  Award,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -36,6 +37,7 @@ const internships = [
     posted: '2 days ago',
     skills: ['React', 'JS', 'UI/UX'],
     fitScore: 92,
+    credits: 3,
   },
   {
     logo: 'https://i.pravatar.cc/40?u=datainsights',
@@ -47,6 +49,7 @@ const internships = [
     posted: '1 week ago',
     skills: ['Python', 'SQL', 'ML'],
     fitScore: 88,
+    credits: 3,
   },
   {
     logo: 'https://i.pravatar.cc/40?u=cloudnine',
@@ -58,6 +61,7 @@ const internships = [
     posted: '3 days ago',
     skills: ['AWS', 'Docker', 'Go'],
     fitScore: 85,
+    credits: 2,
   },
    {
     logo: 'https://i.pravatar.cc/40?u=innovatech',
@@ -69,6 +73,7 @@ const internships = [
     posted: '5 days ago',
     skills: ['PyTorch', 'NLP', 'Python'],
     fitScore: 82,
+    credits: 3,
   },
   {
     logo: 'https://i.pravatar.cc/40?u=pixelperfect',
@@ -80,6 +85,7 @@ const internships = [
     posted: '1 day ago',
     skills: ['Figma', 'UI/UX', 'Research'],
     fitScore: 79,
+    credits: 2,
   },
   {
     logo: 'https://i.pravatar.cc/40?u=mobilesolutions',
@@ -188,6 +194,11 @@ export default function InternshipsPage() {
                      <div className="flex items-center gap-1.5">
                       <DollarSign className="h-4 w-4" /> {internship.stipend}
                     </div>
+                    {internship.credits && (
+                         <div className="flex items-center gap-1.5">
+                            <Award className="h-4 w-4" /> {internship.credits} Credits
+                        </div>
+                    )}
                   </div>
                   <div className="flex flex-wrap gap-2 mb-6">
                     {internship.skills.map((skill) => (

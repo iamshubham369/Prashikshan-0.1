@@ -35,7 +35,7 @@ export default function PostOpportunityPage() {
     const [description, setDescription] = useState('');
     const [credits, setCredits] = useState<number | ''>('');
     const [isGenerating, setIsGenerating] = useState(false);
-    const [isSaving, setIsSaving] = useState(false);
+    const [isSaving, setIsSaving = useState(false);
 
     const handleGenerateDescription = async () => {
         if (!title || !skills) {
@@ -83,28 +83,20 @@ export default function PostOpportunityPage() {
         const newOpportunity = {
             title,
             type: type as Opportunity['type'],
-            company: industryUser.companyName,
+            companyName: industryUser.companyName,
             description,
             requiredSkills,
-            postedBy: user.uid,
+            industryProfileId: user.uid,
             credits: credits ? Number(credits) : null,
         };
 
         const opportunitiesCollection = collection(firestore, 'opportunities');
         addDoc(opportunitiesCollection, newOpportunity)
-          .then(() => {
+          .then((docRef) => {
             toast({
                 title: "Opportunity Posted!",
-                description: `The "${title}" opportunity is now ready for student matching.`,
+                description: `The "${title}" opportunity is now live.`,
             });
-            
-            // Reset form
-            setTitle('');
-            setType('');
-            setSkills('');
-            setDescription('');
-            setCredits('');
-            
             router.push('/industry');
           })
           .catch(async (serverError) => {

@@ -109,7 +109,7 @@ function ChatWindow({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Card className="w-[380px] h-[600px] flex flex-col shadow-2xl">
+    <Card className="w-[380px] h-[500px] flex flex-col shadow-2xl">
       <CardHeader className="flex flex-row items-center justify-between">
         <div className="flex items-center gap-2">
             <Logo className="h-6 w-6 text-primary" />
@@ -170,4 +170,5 @@ function ChatWindow({ onClose }: { onClose: () => void }) {
     </Card>
   );
 }
+
 

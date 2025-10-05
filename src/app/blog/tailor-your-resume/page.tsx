@@ -13,7 +13,7 @@ export default function BlogPostPage() {
             <Badge variant="secondary">Resumes</Badge>
             </div>
             <CardTitle className="font-headline text-3xl">Why You Need to Tailor Your Resume (And How to Do It)</CardTitle>
-            <CardDescription>By Prashikshan Experts | Published on June 1, 2024</CardDescription>
+            <CardDescription>By BrightPath Experts | Published on June 1, 2024</CardDescription>
         </CardHeader>
         <CardContent>
             <article className="prose prose-lg max-w-none dark:prose-invert prose-p:text-justify prose-p:mb-6">

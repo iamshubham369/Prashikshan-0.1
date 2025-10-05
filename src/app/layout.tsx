@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'Prashikshan',
+  title: 'BrightPath',
   description: 'Bridging students, faculty, and industry for career opportunities.',
 };
 

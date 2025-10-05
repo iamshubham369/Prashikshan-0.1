@@ -32,7 +32,7 @@ export default function BlogPostPage() {
                 <Badge variant="secondary">Technology</Badge>
             </div>
             <CardTitle className="font-headline text-3xl">The Top In-Demand Tech Skills for 2025</CardTitle>
-            <CardDescription>By Prashikshan Experts | Published on June 1, 2024</CardDescription>
+            <CardDescription>By BrightPath Experts | Published on June 1, 2024</CardDescription>
         </CardHeader>
         <CardContent>
             <article className="prose prose-lg max-w-none dark:prose-invert prose-p:text-justify prose-p:mb-6">

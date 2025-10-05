@@ -7,10 +7,10 @@ import Link from "next/link";
 import Image from "next/image";
 
 const teamMembers = [
-    { name: "Aanya Sharma", role: "Project Lead & Frontend Dev", avatar: "https://api.dicebear.com/8.x/lorelei/svg?seed=aanya-sharma" },
-    { name: "Rohan Verma", role: "Backend & AI Integration", avatar: "https://api.dicebear.com/8.x/lorelei/svg?seed=rohan-verma" },
-    { name: "Priya Singh", role: "UI/UX Designer", avatar: "https://api.dicebear.com/8.x/lorelei/svg?seed=priya-singh" },
-    { name: "Dr. Vikram Rao", role: "Faculty Advisor", avatar: "https://api.dicebear.com/8.x/lorelei/svg?seed=vikram-rao" },
+    { name: "Aanya Sharma", role: "Project Lead & Frontend Dev", avatar: "https://i.pravatar.cc/80?u=aanya-sharma" },
+    { name: "Rohan Verma", role: "Backend & AI Integration", avatar: "https://i.pravatar.cc/80?u=rohan-verma" },
+    { name: "Priya Singh", role: "UI/UX Designer", avatar: "https://i.pravatar.cc/80?u=priya-singh" },
+    { name: "Dr. Vikram Rao", role: "Faculty Advisor", avatar: "https://i.pravatar.cc/80?u=vikram-rao" },
 ]
 
 export default function AboutPage() {
@@ -24,7 +24,7 @@ export default function AboutPage() {
             </Button>
 
             <PageHeader
-                title="About Prashikshan"
+                title="About BrightPath"
                 description="Bridging students, faculty, and industry for career opportunities."
             />
 
@@ -35,7 +35,7 @@ export default function AboutPage() {
                     </CardHeader>
                     <CardContent className="space-y-4 text-muted-foreground">
                         <p>
-                            Prashikshan is a proof-of-concept application developed for a hackathon. Our goal is to demonstrate how AI can revolutionize career services in educational institutions. We aim to create a seamless ecosystem where students can find personalized career opportunities, faculty can mentor and track student progress, and industry partners can recruit top talent efficiently.
+                            BrightPath is a proof-of-concept application developed for a hackathon. Our goal is to demonstrate how AI can revolutionize career services in educational institutions. We aim to create a seamless ecosystem where students can find personalized career opportunities, faculty can mentor and track student progress, and industry partners can recruit top talent efficiently.
                         </p>
                         <p>
                             By leveraging generative AI for personalized recommendations and skill gap analysis, we empower students to take control of their career paths and make informed decisions.

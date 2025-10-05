@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from "react";
@@ -92,7 +93,7 @@ export default function Home() {
       <header className="fixed top-0 left-0 right-0 px-4 lg:px-6 h-16 flex items-center z-50">
         <Link href="#" className="flex items-center justify-center gap-2" prefetch={false}>
           <Logo className="h-6 w-6 text-white" />
-          <span className="text-xl font-bold font-headline tracking-tight text-white">Prashikshan</span>
+          <span className="text-xl font-bold font-headline tracking-tight text-white">BrightPath</span>
         </Link>
         <nav className="ml-auto flex gap-4 sm:gap-6">
             {user ? (
@@ -150,7 +151,7 @@ export default function Home() {
                         Connect. Grow. Succeed.
                     </h1>
                     <p className="max-w-[700px] text-gray-200 md:text-xl">
-                        Prashikshan is the ultimate platform bridging the gap between academia and industry. Discover tailored opportunities, get personalized recommendations, and kickstart your career.
+                        BrightPath is the ultimate platform bridging the gap between academia and industry. Discover tailored opportunities, get personalized recommendations, and kickstart your career.
                     </p>
                     <Button size="lg" asChild>
                         <Link href="/signup">Get Started Today</Link>
@@ -187,7 +188,7 @@ export default function Home() {
                 <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
                     <h2 className="text-3xl font-bold font-headline tracking-tighter sm:text-5xl">From Classroom to Career</h2>
                     <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed">
-                        See how Prashikshan helps students turn academic knowledge into real-world success.
+                        See how BrightPath helps students turn academic knowledge into real-world success.
                     </p>
                 </div>
                 <div className="relative">
@@ -198,7 +199,7 @@ export default function Home() {
                                 <Card className="w-full max-w-sm">
                                     <CardHeader>
                                         <CardTitle className="font-headline text-xl">Finds a Project</CardTitle>
-                                        <CardDescription>A CS student discovers a challenging backend project on Prashikshan.</CardDescription>
+                                        <CardDescription>A CS student discovers a challenging backend project on BrightPath.</CardDescription>
                                     </CardHeader>
                                 </Card>
                             </div>
@@ -307,7 +308,7 @@ export default function Home() {
                     <div className="inline-block rounded-lg bg-primary/10 px-3 py-1 text-sm text-primary font-medium">Get Rewarded</div>
                     <h2 className="text-3xl font-bold font-headline tracking-tighter sm:text-4xl">Make Progress, Earn Points</h2>
                     <p className="text-muted-foreground md:text-xl/relaxed">
-                        Prashikshan makes career development engaging. Earn points for applying to jobs, completing workshops, and building your profile. Level up your career readiness and stand out to employers.
+                        BrightPath makes career development engaging. Earn points for applying to jobs, completing workshops, and building your profile. Level up your career readiness and stand out to employers.
                     </p>
                     <Button asChild size="lg">
                         <Link href="/signup">Start Earning Now</Link>
@@ -375,7 +376,7 @@ export default function Home() {
 
       </main>
       <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t bg-card">
-        <p className="text-xs text-muted-foreground">&copy; 2025 Prashikshan. A Hackathon Submission.</p>
+        <p className="text-xs text-muted-foreground">&copy; 2024 BrightPath. A Hackathon Submission.</p>
         <nav className="sm:ml-auto flex gap-4 sm:gap-6">
           <Link href="/about" className="text-xs hover:underline underline-offset-4" prefetch={false}>
             About

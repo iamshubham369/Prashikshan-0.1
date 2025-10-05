@@ -2,6 +2,7 @@ import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { Chatbot } from '@/components/shared/chatbot';
+import { ClientOnly } from '@/components/shared/client-only';
 
 export const metadata: Metadata = {
   title: 'BrightPath',
@@ -23,7 +24,9 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         {children}
-        <Chatbot />
+        <ClientOnly>
+          <Chatbot />
+        </ClientOnly>
         <Toaster />
       </body>
     </html>

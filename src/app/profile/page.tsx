@@ -7,57 +7,86 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, Save } from "lucide-react";
+import { ArrowLeft, Save, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { getStudent, users } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
 import type { Student } from '@/lib/types';
 import { Textarea } from '@/components/ui/textarea';
+import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc, setDoc } from 'firebase/firestore';
 
 export default function ProfilePage() {
     const { toast } = useToast();
-    const [student, setStudent] = useState<Student | null>(null);
+    const { user, isUserLoading } = useUser();
+    const firestore = useFirestore();
+    const [isSaving, setIsSaving] = useState(false);
+
+    const studentProfileRef = useMemoFirebase(() => {
+        if (!user) return null;
+        return doc(firestore, 'users', user.uid, 'studentProfiles', user.uid);
+    }, [firestore, user]);
+
+    const { data: student, isLoading: isProfileLoading } = useDoc<Student>(studentProfileRef);
+
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [skills, setSkills] = useState('');
     const [interests, setInterests] = useState('');
 
     useEffect(() => {
-        // In a real app, you'd get this from auth state
-        const currentStudent = getStudent("user-1");
-        if (currentStudent) {
-            setStudent(currentStudent);
-            setName(currentStudent.name);
-            setEmail(currentStudent.email);
-            setSkills(currentStudent.skills.join(', '));
-            setInterests(currentStudent.interests.join(', '));
+        if (student) {
+            setName(student.name);
+            setEmail(student.email || '');
+            setSkills(student.skills.join(', '));
+            setInterests(student.interests.join(', '));
         }
-    }, []);
+    }, [student]);
 
-    const handleSaveChanges = () => {
-        if (!student) return;
+    const handleSaveChanges = async () => {
+        if (!user || !student) return;
+        
+        setIsSaving(true);
+        const profileDataToUpdate = {
+            ...student,
+            name,
+            email,
+            skills: skills.split(',').map(s => s.trim()).filter(Boolean),
+            interests: interests.split(',').map(i => i.trim()).filter(Boolean),
+        };
 
-        const studentIndex = users.findIndex(u => u.id === student.id);
-        if (studentIndex !== -1) {
-            const updatedStudent = {
-                ...users[studentIndex],
-                name,
-                email,
-                skills: skills.split(',').map(s => s.trim()).filter(Boolean),
-                interests: interests.split(',').map(i => i.trim()).filter(Boolean),
-            };
-            // @ts-ignore
-            users[studentIndex] = updatedStudent;
+        const userDocToUpdate = {
+            name,
+            email,
         }
 
-        toast({
-            title: 'Profile Updated!',
-            description: 'Your changes have been saved successfully.',
-        });
+        try {
+            const userDocRef = doc(firestore, 'users', user.uid);
+            // We use merge:true to avoid overwriting the whole document
+            await setDoc(userDocRef, userDocToUpdate, { merge: true });
+            await setDoc(studentProfileRef!, profileDataToUpdate, { merge: true });
+
+            toast({
+                title: 'Profile Updated!',
+                description: 'Your changes have been saved successfully.',
+            });
+        } catch (error) {
+             console.error("Error updating profile: ", error);
+             toast({
+                variant: 'destructive',
+                title: 'Update Failed',
+                description: 'Could not save your changes. Please try again.',
+            });
+        } finally {
+            setIsSaving(false);
+        }
     };
     
-    if (!student) {
+    if (isUserLoading || isProfileLoading) {
         return <div>Loading profile...</div>
+    }
+
+    if (!student) {
+        return <div>Could not load student profile.</div>
     }
 
     return (
@@ -103,8 +132,8 @@ export default function ProfilePage() {
                                         Back to Dashboard
                                     </Link>
                                 </Button>
-                                <Button onClick={handleSaveChanges}>
-                                    <Save className="mr-2 h-4 w-4" />
+                                <Button onClick={handleSaveChanges} disabled={isSaving}>
+                                    {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
                                     Save Changes
                                 </Button>
                             </div>

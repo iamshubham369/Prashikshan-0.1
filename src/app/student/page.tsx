@@ -6,7 +6,6 @@ import { StatsCard } from "@/components/shared/stats-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { getStudent, recommendedOpportunities } from "@/lib/data";
 import { ArrowRight, Briefcase, CheckCircle, Clock, Star, Target, User } from "lucide-react";
 import Link from "next/link";
 import {
@@ -18,28 +17,54 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge";
-
-// Aggregate skill gaps from recommendations
-const skillGapData = recommendedOpportunities.reduce((acc, opp) => {
-  opp.skillGap.forEach(skill => {
-    const existing = acc.find(item => item.skill === skill);
-    if (existing) {
-      existing.count++;
-    } else {
-      acc.push({ skill, count: 1 });
-    }
-  });
-  return acc;
-}, [] as { skill: string; count: number }[]).sort((a, b) => b.count - a.count).slice(0, 3);
-
+import { useUser, useDoc, useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import type { Student, RecommendedOpportunity as RecommendedOpportunityType } from "@/lib/types";
+import { collection, query, where } from 'firebase/firestore';
 
 export default function StudentDashboardPage() {
-    const student = getStudent("user-1");
+    const { user } = useUser();
+    const firestore = useFirestore();
 
-    if (!student) return <div>Student not found</div>;
+    const studentProfileRef = useMemoFirebase(() => {
+        if (!user) return null;
+        return doc(firestore, 'users', user.uid, 'studentProfiles', user.uid);
+    }, [firestore, user]);
+    const { data: student, isLoading: studentLoading } = useDoc<Student>(studentProfileRef);
+    
+    const applicationsQuery = useMemoFirebase(() => {
+        if (!user) return null;
+        return query(collection(firestore, 'applications'), where('studentId', '==', user.uid));
+    }, [firestore, user]);
+    const { data: applications, isLoading: applicationsLoading } = useCollection(applicationsQuery);
+
+    const recommendationsQuery = useMemoFirebase(() => {
+      if(!user) return null;
+      return collection(firestore, 'opportunities'); // Simplified for now
+    }, [firestore, user]);
+    const { data: recommendedOpportunities, isLoading: recommendationsLoading } = useCollection<RecommendedOpportunityType>(recommendationsQuery);
+
+
+    if (studentLoading || applicationsLoading || recommendationsLoading || !student || !applications || !recommendedOpportunities) {
+        return <div>Loading dashboard...</div>;
+    }
 
     const engagementPoints = (student.appliedInternships * 5) + (student.completedWorkshops * 10);
     const progress = Math.min(engagementPoints / 100 * 100, 100);
+
+    const skillGapData = (recommendedOpportunities || []).reduce((acc, opp) => {
+        const studentSkills = new Set(student.skills);
+        const gap = opp.requiredSkills.filter(skill => !studentSkills.has(skill));
+        gap.forEach(skill => {
+            const existing = acc.find(item => item.skill === skill);
+            if (existing) {
+            existing.count++;
+            } else {
+            acc.push({ skill, count: 1 });
+            }
+        });
+        return acc;
+    }, [] as { skill: string; count: number }[]).sort((a, b) => b.count - a.count).slice(0, 3);
+
 
     return (
         <div>
@@ -49,9 +74,9 @@ export default function StudentDashboardPage() {
             />
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-8">
                 <StatsCard title="Recommended" value={recommendedOpportunities.length} icon={<Star />} description="New opportunities for you"/>
-                <StatsCard title="Applied" value={student.appliedInternships} icon={<Briefcase />} description="Total applications submitted" />
+                <StatsCard title="Applied" value={applications.length} icon={<Briefcase />} description="Total applications submitted" />
                 <StatsCard title="Workshops" value={student.completedWorkshops} icon={<CheckCircle />} description="Completed skill workshops" />
-                <StatsCard title="Pending Apps" value={1} icon={<Clock />} description="Awaiting response"/>
+                <StatsCard title="Pending Apps" value={applications.filter(a => a.status === 'Pending').length} icon={<Clock />} description="Awaiting response"/>
             </div>
 
             <div className="grid gap-8 lg:grid-cols-3">
@@ -75,8 +100,8 @@ export default function StudentDashboardPage() {
                                     <TableCell className="font-medium">{opp.title}</TableCell>
                                     <TableCell>{opp.company}</TableCell>
                                     <TableCell className="text-right">
-                                        <Badge variant={opp.relevanceScore > 90 ? "default" : "secondary"}>
-                                            {opp.relevanceScore}%
+                                        <Badge variant={ (opp.relevanceScore || 0) > 90 ? "default" : "secondary"}>
+                                            {(opp.relevanceScore || 80)}%
                                         </Badge>
                                     </TableCell>
                                 </TableRow>

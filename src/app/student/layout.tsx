@@ -1,7 +1,13 @@
 
-import { getStudent } from "@/lib/data";
+'use client';
+
+import { useUser, useDoc, useMemoFirebase } from "@/firebase";
 import { BarChart2, Briefcase, LayoutDashboard, Star, Bookmark, Newspaper } from "lucide-react";
 import { DashboardHeader } from "@/components/shared/dashboard-header";
+import { doc, collection, query, where, getDocs } from 'firebase/firestore';
+import { useFirestore } from "@/firebase";
+import { useEffect, useState } from "react";
+import type { Student } from "@/lib/types";
 
 const navLinks = [
   {
@@ -37,11 +43,22 @@ const navLinks = [
 ];
 
 export default function StudentLayout({ children }: { children: React.ReactNode }) {
-    // In a real app, you'd get the logged-in user's ID
-    const student = getStudent("user-1");
+    const { user, isUserLoading } = useUser();
+    const firestore = useFirestore();
+
+    const studentProfileRef = useMemoFirebase(() => {
+        if (!user) return null;
+        return doc(firestore, 'users', user.uid, 'studentProfiles', user.uid);
+    }, [firestore, user]);
+    
+    const { data: student, isLoading: isProfileLoading } = useDoc<Student>(studentProfileRef);
+
+    if (isUserLoading || isProfileLoading) {
+        return <div>Loading...</div>; // Or a proper loading skeleton
+    }
 
     if (!student) {
-        return <div>Student not found</div>;
+        return <div>Student profile not found. Please log in or sign up.</div>;
     }
 
   return (

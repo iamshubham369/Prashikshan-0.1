@@ -1,8 +1,9 @@
 
+'use client';
 
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -12,10 +13,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { applications, getOpportunity } from "@/lib/data";
-import type { ApplicationStatus } from "@/lib/types";
-import { Edit, FileText, Lightbulb, Trash2, BookOpen } from "lucide-react";
+import type { Application, ApplicationStatus, Opportunity } from "@/lib/types";
+import { Edit, FileText, Lightbulb, Trash2, BookOpen, Loader2 } from "lucide-react";
 import Link from "next/link";
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { collection, query, where } from "firebase/firestore";
 
 const statusColors: Record<ApplicationStatus, "default" | "secondary" | "destructive"> = {
     Pending: "secondary",
@@ -46,7 +48,21 @@ const applicationTips = [
 ]
 
 export default function ApplicationsPage() {
-  const studentApplications = applications.filter(app => app.studentId === 'user-1');
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  const applicationsQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return query(collection(firestore, "applications"), where("studentId", "==", user.uid));
+  }, [firestore, user]);
+  const { data: studentApplications, isLoading: applicationsLoading } = useCollection<Application>(applicationsQuery);
+  
+  const opportunitiesRef = useMemoFirebase(() => collection(firestore, "opportunities"), [firestore]);
+  const { data: opportunities, isLoading: opportunitiesLoading } = useCollection<Opportunity>(opportunitiesRef);
+
+  const getOpportunity = (id: string) => opportunities?.find(o => o.id === id);
+
+  const isLoading = applicationsLoading || opportunitiesLoading;
 
   return (
     <div>
@@ -56,47 +72,57 @@ export default function ApplicationsPage() {
       />
       <Card>
         <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Opportunity</TableHead>
-                <TableHead>Company</TableHead>
-                <TableHead>Date Applied</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {studentApplications.map((app) => {
-                const opportunity = getOpportunity(app.opportunityId);
-                if (!opportunity) return null;
-                return (
-                  <TableRow key={app.id}>
-                    <TableCell className="font-medium">{opportunity.title}</TableCell>
-                    <TableCell>{opportunity.company}</TableCell>
-                    <TableCell>{new Date(app.appliedDate).toLocaleDateString()}</TableCell>
-                    <TableCell>
-                      <Badge variant={statusColors[app.status]} className={app.status === 'Completed' ? 'bg-green-500/20 text-green-700 border-green-500/30 hover:bg-green-500/30' : ''}>{app.status}</Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                       <div className="flex items-center justify-end gap-2">
-                            <Button variant="outline" size="sm" asChild>
-                                <Link href={`/student/applications/${app.id}/logbook`}>
-                                    <BookOpen className="mr-2 h-4 w-4" />
-                                    Logbook
-                                </Link>
-                            </Button>
-                            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
-                                <Trash2 className="h-4 w-4" />
-                                <span className="sr-only">Withdraw Application</span>
-                            </Button>
-                       </div>
-                    </TableCell>
+          {isLoading ? (
+            <div className="flex items-center justify-center p-8">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Opportunity</TableHead>
+                  <TableHead>Company</TableHead>
+                  <TableHead>Date Applied</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {studentApplications && studentApplications.length > 0 ? studentApplications.map((app) => {
+                  const opportunity = getOpportunity(app.opportunityId);
+                  if (!opportunity) return <TableRow key={app.id}><TableCell colSpan={5}>Loading opportunity data...</TableCell></TableRow>;
+                  return (
+                    <TableRow key={app.id}>
+                      <TableCell className="font-medium">{opportunity.title}</TableCell>
+                      <TableCell>{opportunity.company}</TableCell>
+                      <TableCell>{new Date(app.appliedDate).toLocaleDateString()}</TableCell>
+                      <TableCell>
+                        <Badge variant={statusColors[app.status]} className={app.status === 'Completed' ? 'bg-green-500/20 text-green-700 border-green-500/30 hover:bg-green-500/30' : ''}>{app.status}</Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex items-center justify-end gap-2">
+                              <Button variant="outline" size="sm" asChild>
+                                  <Link href={`/student/applications/${app.id}/logbook`}>
+                                      <BookOpen className="mr-2 h-4 w-4" />
+                                      Logbook
+                                  </Link>
+                              </Button>
+                              <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
+                                  <Trash2 className="h-4 w-4" />
+                                  <span className="sr-only">Withdraw Application</span>
+                              </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  )
+                }) : (
+                  <TableRow>
+                    <TableCell colSpan={5} className="text-center h-24">You haven't applied to any opportunities yet.</TableCell>
                   </TableRow>
-                )
-              })}
-            </TableBody>
-          </Table>
+                )}
+              </TableBody>
+            </Table>
+          )}
         </CardContent>
       </Card>
 

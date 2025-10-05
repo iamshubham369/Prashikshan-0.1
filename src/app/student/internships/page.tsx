@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -30,7 +31,7 @@ import { PieChart, Pie, Cell } from "recharts"
 
 const internships = [
   {
-    logo: 'https://i.pravatar.cc/40?u=techcorp',
+    logo: 'https://api.dicebear.com/8.x/initials/svg?seed=TechCorp',
     title: 'Frontend Developer Intern',
     company: 'TechCorp',
     duration: '3 Months',
@@ -39,7 +40,7 @@ const internships = [
     fitScore: 92,
   },
   {
-    logo: 'https://i.pravatar.cc/40?u=datainsights',
+    logo: 'https://api.dicebear.com/8.x/initials/svg?seed=Data%20Insights',
     title: 'Data Science Intern',
     company: 'Data Insights',
     duration: '6 Months',
@@ -48,7 +49,7 @@ const internships = [
     fitScore: 88,
   },
   {
-    logo: 'https://i.pravatar.cc/40?u=cloudnine',
+    logo: 'https://api.dicebear.com/8.x/initials/svg?seed=CloudNine',
     title: 'Cloud Engineering Intern',
     company: 'CloudNine',
     duration: '3 Months',
@@ -57,7 +58,7 @@ const internships = [
     fitScore: 85,
   },
    {
-    logo: 'https://i.pravatar.cc/40?u=innovatech',
+    logo: 'https://api.dicebear.com/8.x/initials/svg?seed=InnovaTech',
     title: 'AI Research Intern',
     company: 'InnovaTech',
     duration: '4 Months',
@@ -66,7 +67,7 @@ const internships = [
     fitScore: 82,
   },
   {
-    logo: 'https://i.pravatar.cc/40?u=pixelperfect',
+    logo: 'https://api.dicebear.com/8.x/initials/svg?seed=PixelPerfect',
     title: 'UI/UX Design Intern',
     company: 'PixelPerfect',
     duration: '2 Months',
@@ -75,7 +76,7 @@ const internships = [
     fitScore: 79,
   },
   {
-    logo: 'https://i.pravatar.cc/40?u=mobilesolutions',
+    logo: 'https://api.dicebear.com/8.x/initials/svg?seed=Mobile%20Solutions',
     title: 'Mobile App Dev Intern',
     company: 'Mobile Solutions',
     duration: '3 Months',

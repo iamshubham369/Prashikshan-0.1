@@ -7,10 +7,10 @@ import Link from "next/link";
 import Image from "next/image";
 
 const teamMembers = [
-    { name: "Aanya Sharma", role: "Project Lead & Frontend Dev", avatar: "https://i.pravatar.cc/150?u=aanya-sharma" },
-    { name: "Rohan Verma", role: "Backend & AI Integration", avatar: "https://i.pravatar.cc/150?u=rohan-verma" },
-    { name: "Priya Singh", role: "UI/UX Designer", avatar: "https://i.pravatar.cc/150?u=priya-singh" },
-    { name: "Dr. Vikram Rao", role: "Faculty Advisor", avatar: "https://i.pravatar.cc/150?u=vikram-rao" },
+    { name: "Aanya Sharma", role: "Project Lead & Frontend Dev", avatar: "https://api.dicebear.com/8.x/lorelei/svg?seed=aanya-sharma" },
+    { name: "Rohan Verma", role: "Backend & AI Integration", avatar: "https://api.dicebear.com/8.x/lorelei/svg?seed=rohan-verma" },
+    { name: "Priya Singh", role: "UI/UX Designer", avatar: "https://api.dicebear.com/8.x/lorelei/svg?seed=priya-singh" },
+    { name: "Dr. Vikram Rao", role: "Faculty Advisor", avatar: "https://api.dicebear.com/8.x/lorelei/svg?seed=vikram-rao" },
 ]
 
 export default function AboutPage() {

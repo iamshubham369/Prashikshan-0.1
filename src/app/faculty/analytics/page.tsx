@@ -4,29 +4,64 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartContainer, ChartConfig, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, Pie, PieChart, XAxis, YAxis } from "recharts";
-import type { Student, Opportunity, Application, ApplicationStatus } from "@/lib/types";
+import type { Student, Opportunity, Application, ApplicationStatus, Faculty } from "@/lib/types";
 import { format, subDays } from "date-fns";
-import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
-import { collection, query, where } from "firebase/firestore";
+import { useCollection, useDoc, useFirestore, useMemoFirebase, useUser } from "@/firebase";
+import { collection, query, where, doc, getDoc } from "firebase/firestore";
 import { Loader2 } from "lucide-react";
+import { useEffect, useState, useMemo } from "react";
 
 export default function FacultyAnalyticsPage() {
+    const { user } = useUser();
     const firestore = useFirestore();
+
+    const [departmentStudents, setDepartmentStudents] = useState<Student[]>([]);
+    const [studentsLoading, setStudentsLoading] = useState(true);
+
+    const facultyProfileRef = useMemoFirebase(() => {
+        if (!user) return null;
+        return doc(firestore, 'users', user.uid, 'facultyProfiles', user.uid);
+    }, [firestore, user]);
+    const { data: faculty, isLoading: facultyLoading } = useDoc<Faculty>(facultyProfileRef);
+
+    const studentIds = useMemo(() => faculty?.studentIds || [], [faculty]);
+    
+    useEffect(() => {
+        if (studentIds.length === 0) {
+            setDepartmentStudents([]);
+            setStudentsLoading(false);
+            return;
+        }
+
+        const fetchStudents = async () => {
+            setStudentsLoading(true);
+            try {
+                const studentDocs = await Promise.all(studentIds.map((id: string) => getDoc(doc(firestore, 'users', id, 'studentProfiles', id))));
+                const studentData = studentDocs.map(doc => doc.data() as Student).filter(Boolean);
+                setDepartmentStudents(studentData);
+            } catch (error) {
+                console.error("Error fetching students from faculty profile:", error);
+            } finally {
+                setStudentsLoading(false);
+            }
+        };
+
+        fetchStudents();
+    }, [studentIds, firestore]);
 
     const opportunitiesQuery = useMemoFirebase(() => collection(firestore, 'opportunities'), [firestore]);
     const { data: opportunities, isLoading: opportunitiesLoading } = useCollection<Opportunity>(opportunitiesQuery);
     
-    const studentsQuery = useMemoFirebase(() => query(collection(firestore, 'users'), where('role', '==', 'student')), [firestore]);
-    const { data: allStudents, isLoading: studentsLoading } = useCollection<Student>(studentsQuery);
-    
     const applicationsQuery = useMemoFirebase(() => collection(firestore, 'applications'), [firestore]);
-    const { data: applications, isLoading: applicationsLoading } = useCollection<Application>(applicationsQuery);
+    const { data: allApplications, isLoading: applicationsLoading } = useCollection<Application>(applicationsQuery);
 
-    const isLoading = opportunitiesLoading || studentsLoading || applicationsLoading;
+    const isLoading = opportunitiesLoading || facultyLoading || studentsLoading || applicationsLoading;
 
-    if (isLoading || !opportunities || !allStudents || !applications) {
+    if (isLoading || !opportunities || !departmentStudents || !allApplications) {
         return <div className="flex items-center justify-center p-8"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
     }
+
+    const applications = allApplications.filter(app => studentIds.includes(app.studentId));
 
     const opportunityTypeData = opportunities.reduce((acc, opp) => {
         const existing = acc.find(item => item.name === opp.type);
@@ -62,7 +97,7 @@ export default function FacultyAnalyticsPage() {
     const studentsWithApps = new Set(applications.map(a => a.studentId));
     const engagementData = [
         { name: 'Applied', value: studentsWithApps.size, fill: 'var(--color-applied)' },
-        { name: 'Not Applied', value: allStudents.length - studentsWithApps.size, fill: 'var(--color-notApplied)' }
+        { name: 'Not Applied', value: departmentStudents.length - studentsWithApps.size, fill: 'var(--color-notApplied)' }
     ]
     const chartConfigEngagement: ChartConfig = {
         value: { label: "Students" },
@@ -94,7 +129,7 @@ export default function FacultyAnalyticsPage() {
         <div>
             <PageHeader
                 title="Opportunity Analytics"
-                description="Insights into opportunity types and skill demands."
+                description="Insights into opportunity types and skill demands for your department."
             />
             <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-2">
                 <Card>
@@ -146,7 +181,7 @@ export default function FacultyAnalyticsPage() {
                 <Card>
                     <CardHeader>
                         <CardTitle className="font-headline">Student Engagement Overview</CardTitle>
-                        <CardDescription>Students who have applied vs. not applied for any opportunity.</CardDescription>
+                        <CardDescription>Students in your department who have applied vs. not applied.</CardDescription>
                     </CardHeader>
                     <CardContent>
                          <ChartContainer config={chartConfigEngagement} className="min-h-[300px] w-full">
@@ -168,7 +203,7 @@ export default function FacultyAnalyticsPage() {
                  <Card>
                     <CardHeader>
                         <CardTitle className="font-headline">Application Trends (Last 30 Days)</CardTitle>
-                        <CardDescription>Number of applications submitted per day.</CardDescription>
+                        <CardDescription>Number of applications submitted per day by your students.</CardDescription>
                     </CardHeader>
                     <CardContent>
                          <ChartContainer config={chartConfigTrends} className="min-h-[300px] w-full">

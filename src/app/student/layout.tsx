@@ -1,6 +1,6 @@
 
 import { getStudent } from "@/lib/data";
-import { BarChart2, Briefcase, LayoutDashboard, Star, Bookmark } from "lucide-react";
+import { BarChart2, Briefcase, LayoutDashboard, Star, Bookmark, Newspaper } from "lucide-react";
 import { DashboardHeader } from "@/components/shared/dashboard-header";
 
 const navLinks = [
@@ -29,6 +29,11 @@ const navLinks = [
     label: "Skill Gap",
     icon: <BarChart2 />,
   },
+   {
+    href: "/blog",
+    label: "Learning Hub",
+    icon: <Newspaper />,
+  }
 ];
 
 export default function StudentLayout({ children }: { children: React.ReactNode }) {

@@ -65,3 +65,11 @@ export type RecommendedOpportunity = Opportunity & {
   skillGap: string[];
   relevanceScore: number;
 };
+
+export type BlogPost = {
+  title: string;
+  category: string;
+  href: string;
+  image: string;
+  description: string;
+};

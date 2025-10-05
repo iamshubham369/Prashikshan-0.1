@@ -1,5 +1,5 @@
 
-import type { Student, Faculty, Industry, Admin, Opportunity, Application, RecommendedOpportunity } from "@/lib/types";
+import type { Student, Faculty, Industry, Admin, Opportunity, Application, RecommendedOpportunity, BlogPost } from "@/lib/types";
 
 export const users: (Student | Faculty | Industry | Admin)[] = [
   {
@@ -7,7 +7,7 @@ export const users: (Student | Faculty | Industry | Admin)[] = [
     name: "Aanya Sharma",
     email: "aanya.sharma@example.com",
     role: "student",
-    avatarUrl: "https://i.pravatar.cc/150?u=aanya-sharma",
+    avatarUrl: "https://api.dicebear.com/8.x/bottts/svg?seed=aanya-sharma",
     department: "Computer Science",
     skills: ["Python", "React", "Node.js", "SQL"],
     interests: ["AI/ML", "Web Development", "Data Science"],
@@ -19,7 +19,7 @@ export const users: (Student | Faculty | Industry | Admin)[] = [
     name: "Dr. Vikram Rao",
     email: "vikram.rao@example.com",
     role: "faculty",
-    avatarUrl: "https://i.pravatar.cc/150?u=vikram-rao",
+    avatarUrl: "https://api.dicebear.com/8.x/bottts/svg?seed=vikram-rao",
     department: "Computer Science",
   },
   {
@@ -27,7 +27,7 @@ export const users: (Student | Faculty | Industry | Admin)[] = [
     name: "Priya Singh",
     email: "priya.singh@techcorp.com",
     role: "industry",
-    avatarUrl: "https://i.pravatar.cc/150?u=priya-singh",
+    avatarUrl: "https://api.dicebear.com/8.x/bottts/svg?seed=priya-singh",
     company: "TechCorp",
   },
   {
@@ -35,14 +35,14 @@ export const users: (Student | Faculty | Industry | Admin)[] = [
     name: "Admin User",
     email: "admin@prashikshan.com",
     role: "admin",
-    avatarUrl: "https://i.pravatar.cc/150?u=admin-user",
+    avatarUrl: "https://api.dicebear.com/8.x/bottts/svg?seed=admin-user",
   },
    {
     id: "user-5",
     name: "Rohan Verma",
     email: "rohan.verma@example.com",
     role: "student",
-    avatarUrl: "https://i.pravatar.cc/150?u=rohan-verma",
+    avatarUrl: "https://api.dicebear.com/8.x/bottts/svg?seed=rohan-verma",
     department: "Electrical Engineering",
     skills: ["C++", "VHDL", "MATLAB"],
     interests: ["Embedded Systems", "Robotics"],
@@ -54,7 +54,7 @@ export const users: (Student | Faculty | Industry | Admin)[] = [
     name: "Sunita Patel",
     email: "sunita.patel@example.com",
     role: "faculty",
-    avatarUrl: "https://i.pravatar.cc/150?u=sunita-patel",
+    avatarUrl: "https://api.dicebear.com/8.x/bottts/svg?seed=sunita-patel",
     department: "Electrical Engineering",
   },
    {
@@ -62,7 +62,7 @@ export const users: (Student | Faculty | Industry | Admin)[] = [
     name: "Karan Johar",
     email: "karan.johar@innovatech.com",
     role: "industry",
-    avatarUrl: "https://i.pravatar.cc/150?u=karan-johar",
+    avatarUrl: "https://api.dicebear.com/8.x/bottts/svg?seed=karan-johar",
     company: "InnovaTech",
   },
   {
@@ -70,7 +70,7 @@ export const users: (Student | Faculty | Industry | Admin)[] = [
     name: "Aditi Reddy",
     email: "aditi.reddy@example.com",
     role: "student",
-    avatarUrl: "https://i.pravatar.cc/150?u=aditi-reddy",
+    avatarUrl: "https://api.dicebear.com/8.x/bottts/svg?seed=aditi-reddy",
     department: "Computer Science",
     skills: ["Java", "Spring Boot", "MySQL"],
     interests: ["Backend Development", "Cloud Computing"],
@@ -82,7 +82,7 @@ export const users: (Student | Faculty | Industry | Admin)[] = [
     name: "Siddharth Kumar",
     email: "siddharth.kumar@example.com",
     role: "student",
-    avatarUrl: "https://i.pravatar.cc/150?u=siddharth-kumar",
+    avatarUrl: "https://api.dicebear.com/8.x/bottts/svg?seed=siddharth-kumar",
     department: "Computer Science",
     skills: ["JavaScript", "Vue.js", "Firebase"],
     interests: ["Frontend Development", "Mobile Apps"],
@@ -94,7 +94,7 @@ export const users: (Student | Faculty | Industry | Admin)[] = [
     name: "Meera Iyer",
     email: "meera.iyer@example.com",
     role: "student",
-    avatarUrl: "https://i.pravatar.cc/150?u=meera-iyer",
+    avatarUrl: "https://api.dicebear.com/8.x/bottts/svg?seed=meera-iyer",
     department: "Computer Science",
     skills: ["Python", "Pandas", "Tableau"],
     interests: ["Data Visualization", "Business Intelligence"],
@@ -106,7 +106,7 @@ export const users: (Student | Faculty | Industry | Admin)[] = [
     name: "Arjun Mehta",
     email: "arjun.mehta@example.com",
     role: "student",
-    avatarUrl: "https://i.pravatar.cc/150?u=arjun-mehta",
+    avatarUrl: "https://api.dicebear.com/8.x/bottts/svg?seed=arjun-mehta",
     department: "Computer Science",
     skills: ["Go", "Kubernetes", "AWS"],
     interests: ["DevOps", "Site Reliability Engineering"],
@@ -118,7 +118,7 @@ export const users: (Student | Faculty | Industry | Admin)[] = [
     name: "Diya Gupta",
     email: "diya.gupta@example.com",
     role: "student",
-    avatarUrl: "https://i.pravatar.cc/150?u=diya-gupta",
+    avatarUrl: "https://api.dicebear.com/8.x/bottts/svg?seed=diya-gupta",
     department: "Computer Science",
     skills: ["Swift", "iOS Development", "Core Data"],
     interests: ["Mobile Apps", "UI/UX Design"],
@@ -130,7 +130,7 @@ export const users: (Student | Faculty | Industry | Admin)[] = [
     name: "Aarav Singh",
     email: "aarav.singh@example.com",
     role: "student",
-    avatarUrl: "https://i.pravatar.cc/150?u=aarav-singh",
+    avatarUrl: "https://api.dicebear.com/8.x/bottts/svg?seed=aarav-singh",
     department: "Computer Science",
     skills: ["React Native", "Firebase", "GraphQL"],
     interests: ["Mobile Development", "Startups"],
@@ -142,7 +142,7 @@ export const users: (Student | Faculty | Industry | Admin)[] = [
     name: "Ishika Patel",
     email: "ishika.patel@example.com",
     role: "student",
-    avatarUrl: "https://i.pravatar.cc/150?u=ishika-patel",
+    avatarUrl: "https://api.dicebear.com/8.x/bottts/svg?seed=ishika-patel",
     department: "Computer Science",
     skills: ["Angular", "TypeScript", "RxJS"],
     interests: ["Enterprise Applications", "Frontend Architecture"],
@@ -154,7 +154,7 @@ export const users: (Student | Faculty | Industry | Admin)[] = [
     name: "Vihaan Reddy",
     email: "vihaan.reddy@example.com",
     role: "student",
-    avatarUrl: "https://i.pravatar.cc/150?u=vihaan-reddy",
+    avatarUrl: "https://api.dicebear.com/8.x/bottts/svg?seed=vihaan-reddy",
     department: "Computer Science",
     skills: ["Django", "Python", "PostgreSQL"],
     interests: ["Web Development", "Backend Systems"],
@@ -166,7 +166,7 @@ export const users: (Student | Faculty | Industry | Admin)[] = [
     name: "Anika Gupta",
     email: "anika.gupta@example.com",
     role: "student",
-    avatarUrl: "https://i.pravatar.cc/150?u=anika-gupta",
+    avatarUrl: "https://api.dicebear.com/8.x/bottts/svg?seed=anika-gupta",
     department: "Computer Science",
     skills: ["C#", ".NET", "Azure"],
     interests: ["Cloud Computing", "Game Development"],
@@ -178,7 +178,7 @@ export const users: (Student | Faculty | Industry | Admin)[] = [
     name: "Kabir Sharma",
     email: "kabir.sharma@example.com",
     role: "student",
-    avatarUrl: "https://i.pravatar.cc/150?u=kabir-sharma",
+    avatarUrl: "https://api.dicebear.com/8.x/bottts/svg?seed=kabir-sharma",
     department: "Computer Science",
     skills: ["Kotlin", "Android", "Jetpack Compose"],
     interests: ["Mobile Development", "Android Apps"],
@@ -254,7 +254,7 @@ export const applications: Application[] = [
   { id: "app-1", studentId: "user-1", opportunityId: "opp-1", status: "Pending", appliedDate: "2024-05-20", logbook: [] },
   { id: "app-2", studentId: "user-1", opportunityId: "opp-4", status: "Selected", appliedDate: "2024-05-18", logbook: [{ id: 'log-1', date: "2024-06-01", content: "Onboarded with the data science team and received project brief." }] },
   { id: "app-3", studentId: "user-5", opportunityId: "opp-5", status: "Rejected", appliedDate: "2024-05-15", logbook: [] },
-  { id: "app-4", studentId: "user-1", opportunityId: "opp-2", status: "Selected", appliedDate: "2024-05-22", logbook: [] },
+  { id: "app-4", studentId: "user-1", opportunityId: "opp-2", status: "Completed", appliedDate: "2024-05-22", logbook: [] },
   { id: "app-5", studentId: "user-1", opportunityId: "opp-3", status: "Pending", appliedDate: "2024-05-23", logbook: [] },
   { id: "app-6", studentId: "user-1", opportunityId: "opp-6", status: "Selected", appliedDate: "2024-05-24", logbook: [] },
 ];
@@ -297,6 +297,52 @@ export const recommendedOpportunities: RecommendedOpportunity[] = [
         relevanceScore: 75,
     }
 ];
+
+export const blogPosts: BlogPost[] = [
+    {
+        title: "5 Tips for Nailing Your Virtual Interview",
+        category: "Career Advice",
+        href: "/blog/5-tips-for-nailing-your-virtual-interview",
+        image: "https://picsum.photos/seed/blog1/600/400",
+        description: "Virtual interviews are the new norm. Here's how to make a great impression and land your dream job."
+    },
+    {
+        title: "The Top In-Demand Tech Skills for 2025",
+        category: "Industry Trends",
+        href: "/blog/the-top-in-demand-tech-skills-for-2025",
+        image: "https://picsum.photos/seed/blog2/600/400",
+        description: "The tech landscape is always evolving. Stay ahead of the curve with these in-demand skills."
+    },
+    {
+        title: "How to Leverage AI in Your Job Search",
+        category: "Technology",
+        href: "/blog/how-to-leverage-ai-in-your-job-search",
+        image: "https://picsum.photos/seed/blog3/600/400",
+        description: "AI is a powerful tool that can revolutionize your job search. Learn how to use it to your advantage."
+    },
+    {
+        title: "Why You Need to Tailor Your Resume (And How to Do It)",
+        category: "Career Advice",
+        href: "/blog/tailor-your-resume",
+        image: "https://picsum.photos/seed/resume-tailor/600/400",
+        description: "Stand out from the crowd by tailoring your resume for each specific job application."
+    },
+    {
+        title: "How to Write a Cover Letter That Gets Noticed",
+        category: "Career Advice",
+        href: "/blog/write-a-strong-cover-letter",
+        image: "https://picsum.photos/seed/cover-letter/600/400",
+        description: "Your cover letter is your chance to tell your story. Make it count with these expert tips."
+    },
+    {
+        title: "How to Prepare for Your Next Interview",
+        category: "Interviews",
+        href: "/blog/prepare-for-interviews",
+        image: "https://picsum.photos/seed/interview-prep/600/400",
+        description: "Preparation is key to a successful interview. Follow these steps to feel confident and ready."
+    }
+]
+
 
 export const getStudent = (id: string) => users.find(u => u.id === id && u.role === 'student') as Student | undefined;
 export const getFaculty = (id: string) => users.find(u => u.id === id && u.role === 'faculty') as Faculty | undefined;

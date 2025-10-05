@@ -67,7 +67,7 @@ function ChatWindow({ onClose }: { onClose: () => void }) {
   const { toast } = useToast();
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([
-    { id: '1', role: 'model', content: 'Hello! How can I help you with BrightPath today?' },
+    { id: '1', role: 'model', content: 'Hello! How can I help you with Prashikshan today?' },
   ]);
   const [isLoading, setIsLoading] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
@@ -113,7 +113,7 @@ function ChatWindow({ onClose }: { onClose: () => void }) {
       <CardHeader className="flex flex-row items-center justify-between">
         <div className="flex items-center gap-2">
             <Logo className="h-6 w-6 text-primary" />
-            <CardTitle className="font-headline text-xl">BrightPath Assistant</CardTitle>
+            <CardTitle className="font-headline text-xl">Prashikshan Assistant</CardTitle>
         </div>
         <Button variant="ghost" size="icon" onClick={onClose}>
           <X className="h-5 w-5" />
@@ -157,7 +157,7 @@ function ChatWindow({ onClose }: { onClose: () => void }) {
       <CardFooter className="p-4 border-t">
         <form onSubmit={handleSendMessage} className="flex w-full items-center gap-2">
           <Input
-            placeholder="Ask about BrightPath..."
+            placeholder="Ask about Prashikshan..."
             value={input}
             onChange={(e) => setInput(e.target.value)}
             disabled={isLoading}
@@ -170,5 +170,3 @@ function ChatWindow({ onClose }: { onClose: () => void }) {
     </Card>
   );
 }
-
-

@@ -12,12 +12,12 @@ import { Button } from "@/components/ui/button";
 
 const faqs = [
     {
-        question: "What is BrightPath?",
-        answer: "BrightPath is an AI-powered platform designed to bridge the gap between academia and industry. We help students find personalized career opportunities, enable faculty to mentor them effectively, and provide industry partners with a streamlined way to recruit top talent."
+        question: "What is Prashikshan?",
+        answer: "Prashikshan is an AI-powered platform designed to bridge the gap between academia and industry. We help students find personalized career opportunities, enable faculty to mentor them effectively, and provide industry partners with a streamlined way to recruit top talent."
     },
     {
-        question: "Who can use BrightPath?",
-        answer: "BrightPath is built for three core user groups: students seeking internships, projects, and workshops; faculty members who want to guide and track student progress; and industry partners looking to post opportunities and find qualified candidates."
+        question: "Who can use Prashikshan?",
+        answer: "Prashikshan is built for three core user groups: students seeking internships, projects, and workshops; faculty members who want to guide and track student progress; and industry partners looking to post opportunities and find qualified candidates."
     },
     {
         question: "How do I get started?",
@@ -52,8 +52,8 @@ const faqs = [
         answer: "Yes! Industry partners can post three types of opportunities: Internships (paid or unpaid work experience), Workshops (short-term, skill-focused training sessions), and Projects (specific, outcome-based tasks)."
     },
     {
-        question: "How does BrightPath help with career development besides just job matching?",
-        answer: "BrightPath also features a blog with expert advice on resume building, interview preparation, and industry trends. Additionally, our gamified 'Engagement Progress' system encourages students to be proactive in their career development by earning points for activities."
+        question: "How does Prashikshan help with career development besides just job matching?",
+        answer: "Prashikshan also features a blog with expert advice on resume building, interview preparation, and industry trends. Additionally, our gamified 'Engagement Progress' system encourages students to be proactive in their career development by earning points for activities."
     }
 ]
 
@@ -74,7 +74,7 @@ export default function FAQPage() {
                         </div>
                         <PageHeader
                             title="Frequently Asked Questions"
-                            description="Find answers to common questions about the BrightPath platform."
+                            description="Find answers to common questions about the Prashikshan platform."
                         />
                         <Accordion type="single" collapsible className="w-full">
                             {faqs.map((faq, index) => (
@@ -90,7 +90,7 @@ export default function FAQPage() {
                 </div>
             </main>
             <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t bg-card">
-                <p className="text-xs text-muted-foreground">&copy; 2024 BrightPath. A Hackathon Submission.</p>
+                <p className="text-xs text-muted-foreground">&copy; 2024 Prashikshan. A Hackathon Submission.</p>
                 <nav className="sm:ml-auto flex gap-4 sm:gap-6">
                     <Link href="/about" className="text-xs hover:underline underline-offset-4" prefetch={false}>
                         About

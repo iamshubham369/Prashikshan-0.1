@@ -1,6 +1,6 @@
 'use server';
 /**
- * @fileOverview A simple chatbot flow for BrightPath.
+ * @fileOverview A simple chatbot flow for Prashikshan.
  *
  * - chat - A function that handles the chat conversation.
  * - ChatInput - The input type for the chat function.
@@ -25,7 +25,7 @@ const chatFlow = ai.defineFlow(
 
     const response = await ai.generate({
       model: 'googleai/gemini-2.5-flash',
-      prompt: `You are a helpful assistant for an app called BrightPath. BrightPath connects students with internships, workshops, and projects. It is used by students, faculty, and industry partners. Keep your answers concise and helpful.
+      prompt: `You are a helpful assistant for an app called Prashikshan. Prashikshan connects students with internships, workshops, and projects. It is used by students, faculty, and industry partners. Keep your answers concise and helpful.
 
       Here is the conversation history:
       ${history.map(msg => `${msg.role}: ${msg.content}`).join('\n')}

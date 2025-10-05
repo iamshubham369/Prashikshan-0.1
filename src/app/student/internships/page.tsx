@@ -113,7 +113,7 @@ export default function InternshipsPage() {
           {/* Header */}
           <div>
             <h1 className="text-3xl font-bold font-headline tracking-tight">
-              BrightPath InternConnect
+              Prashikshan InternConnect
             </h1>
             <p className="mt-1 text-muted-foreground">
               Explore internships tailored for you by our AI.

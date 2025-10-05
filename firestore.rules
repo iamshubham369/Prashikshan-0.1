@@ -1,259 +1,202 @@
 /**
- * @file Firebase Security Rules for CareerConnect Platform
+ * @fileoverview Firestore Security Rules for CareerConnect Platform
  *
- * @corePhilosophy This ruleset enforces a strict user-ownership model for personal data,
- * with public read access to Opportunities and Interests.  Admin privileges are granted
- * based on the existence of a document in the `/roles_admin/{userId}` collection.
+ * Core Philosophy:
+ * This ruleset enforces a user-ownership model for profile data and a public-read, owner-write model for opportunities.
+ * Admin privileges are granted based on the existence of a document in the /roles_admin collection.
  *
- * @dataStructure
- * - /users/{userId}: Stores user accounts, with 'userId' matching the Firebase Auth UID.
- * - /users/{userId}/studentProfiles/{studentProfileId}: Stores student profiles, 'userId' must match Auth UID and 'studentProfileId'.
- * - /users/{userId}/facultyProfiles/{facultyProfileId}: Stores faculty profiles, 'userId' must match Auth UID and 'facultyProfileId'.
- * - /users/{userId}/industryProfiles/{industryProfileId}: Stores industry profiles, 'userId' must match Auth UID and 'industryProfileId'.
- * - /opportunities/{opportunityId}: Stores opportunity postings. Publicly readable, owner-writeable based on `industryProfileId`.
- * - /applications/{applicationId}: Stores applications.
- * - /interests/{interestId}: Stores interests. Publicly readable.
- * - /roles_admin/{userId}: Indicates admin status.
+ * Data Structure:
+ * - User accounts are stored in /users/{userId}, with subcollections for individual profile types (studentProfiles, facultyProfiles, industryProfiles).
+ * - Opportunities and Applications are stored in top-level collections.
+ * - Interests are stored in a public top-level collection.
  *
- * @keySecurityDecisions
- * - User listing is disallowed to protect privacy.
- * - Public read access is granted to `/opportunities` and `/interests`.
- * - Write access to opportunities is restricted to the owning Industry Profile.
- * - Strict ownership checks are enforced for all user profile data.
- * - Admin role is determined by the existence of a document in `/roles_admin/{userId}`.
+ * Key Security Decisions:
+ * - Users can only read and write their own profile data.
+ * - Listing all users is disallowed to protect privacy.
+ * - Opportunities are publicly readable but can only be created, updated, or deleted by the owning Industry profile.
+ * - Admin privileges are granted based on the existence of a document in the `/roles_admin/{userId}` collection.
  *
- * @denormalizationForAuthorization
- * - Opportunities denormalize the industryProfileId for owner-based access control.
- * - Applications denormalize the studentProfileId for access control.
- *
- * @structuralSegregation
- * - User profiles are stored under the `/users/{userId}` collection to enforce user-specific access control.
- * - Publicly readable data (Opportunities and Interests) are stored in top-level collections.
+ * Denormalization for Authorization:
+ * - Opportunities include the `industryProfileId` to simplify ownership checks.
+ * - Applications include `studentProfileId` and `opportunityId` for similar reasons.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Checks if the current user is signed in.
-     * @example isSignedIn() == true if request.auth != null
-     * @principle Authentication
+     * @description Checks if the request is authenticated.
      */
     function isSignedIn() {
       return request.auth != null;
     }
 
     /**
-     * @description Checks if the provided userId matches the authenticated user's UID.
-     * @param {string} userId - The user ID to check against the authenticated user's UID.
-     * @example isOwner('someUserId') == (request.auth.uid == 'someUserId')
-     * @principle Authorization: Ownership
+     * @description Checks if the user ID matches the authenticated user's ID.
      */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-     /**
-     * @description Checks if the current user is an existing owner of the document.
-     * @param {string} userId - The user ID to check against the authenticated user's UID.
-     * @example isExistingOwner('someUserId') == (request.auth.uid == resource.data.userId && resource != null)
-     * @principle Authorization: Ownership & Existence check.
+    /**
+     * @description Checks if the user is an existing owner by verifying both ownership and document existence.
      */
     function isExistingOwner(userId) {
-      return isOwner(userId) && resource != null;
+        return isOwner(userId) && resource != null;
     }
 
     /**
-     * @description Checks if the current user is an admin.
-     * @example isAdmin() == true if a document exists at /roles_admin/{request.auth.uid}
-     * @principle Authorization: Role-based access control
+     * @description Checks if the requesting user has admin privileges based on the existence of a document in the /roles_admin/{userId} collection.
      */
     function isAdmin() {
-      return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+        return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
     }
 
     /**
-     * @description Root-level rule to prevent listing all users.
-     * @path /users
-     * @allow (get) Allows read for a specific user document, if the user is signed in.
-     * @deny (list) Denies listing all user documents.
-     * @principle Prevents user enumeration and protects user privacy.
-     */
-    match /users {
-        allow get: if false;
-        allow list: if false;
-    }
-
-    /**
-     * @description Manages user accounts.  The 'userId' parameter is the Firebase Auth UID.
-     *              The 'profileId' field references the corresponding profile document
-     *              (StudentProfile, FacultyProfile, or IndustryProfile) under the user's document.
+     * @description Rule for documents in the `/users/{userId}` collection.
      * @path /users/{userId}
-     * @allow (create) Allows a user to create their own user document if the userId matches their auth UID.
-     * @allow (get) Allows a user to read their own user document.
-     * @allow (update) Allows a user to update their own user document.
-     * @allow (delete) Allows a user to delete their own user document.
-     * @deny (create) Denies creating a user document with a mismatched userId.
-     * @deny (get) Denies reading another user's document.
-     * @deny (update) Denies updating another user's document.
-     * @deny (delete) Denies deleting another user's document.
-     * @principle Enforces document ownership and protects user data.
+     * @allow (create) Authenticated user can create their own user document if the userId matches their auth UID.
+     * @deny (create) Non-authenticated user cannot create any user document.
+     * @allow (get, list) Authenticated admin user can read any user document.
+     * @deny (get, list) Non-authenticated user cannot read any user document.
+     * @allow (update, delete) Authenticated user can update/delete their own user document if the userId matches their auth UID.
+     * @deny (update, delete) Non-authenticated user cannot update/delete any user document.
+     * @principle Enforces document ownership for writes and admin-only access for listing.
      */
     match /users/{userId} {
       allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow get: if isOwner(userId);
+      allow get: if isAdmin();
+      allow list: if false;
       allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
       allow delete: if isExistingOwner(userId);
-      allow list: if false;
     }
 
     /**
-     * @description Stores student profile data. The 'userId' corresponds to the Firebase Auth UID
-     *              and must match the ID of the studentProfile document. Access is restricted to the user.
+     * @description Rule for documents in the `/users/{userId}/studentProfiles/{studentProfileId}` collection.
      * @path /users/{userId}/studentProfiles/{studentProfileId}
-     * @allow (create) Allows a user to create their own student profile if the userId and studentProfileId match their auth UID.
-     * @allow (get) Allows a user to read their own student profile.
-     * @allow (update) Allows a user to update their own student profile.
-     * @allow (delete) Allows a user to delete their own student profile.
-     * @deny (create) Denies creating a student profile with a mismatched userId or studentProfileId.
-     * @deny (get) Denies reading another user's student profile.
-     * @deny (update) Denies updating another user's student profile.
-     * @deny (delete) Denies deleting another user's student profile.
-     * @principle Enforces document ownership and protects user data.
+     * @allow (create) Authenticated user can create their own student profile if the user IDs match.
+     * @deny (create) Non-authenticated user cannot create any student profile.
+     * @allow (get, list) Authenticated user can read their own student profile if the user IDs match.
+     * @deny (get, list) Non-authenticated user cannot read any student profile.
+     * @allow (update, delete) Authenticated user can update/delete their own student profile if the user IDs match.
+     * @deny (update, delete) Non-authenticated user cannot update/delete any student profile.
+     * @principle Restricts access to a user's own data tree and validates relational integrity.
      */
     match /users/{userId}/studentProfiles/{studentProfileId} {
       allow create: if isOwner(userId) && userId == studentProfileId;
-      allow get: if isOwner(userId) && userId == studentProfileId;
-      allow update: if isExistingOwner(userId) && userId == studentProfileId;
-      allow delete: if isExistingOwner(userId) && userId == studentProfileId;
+      allow get: if isOwner(userId);
       allow list: if isOwner(userId);
+      allow update: if isExistingOwner(userId) && userId == studentProfileId;
+      allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Stores faculty profile data. The 'userId' corresponds to the Firebase Auth UID
-     *              and must match the ID of the facultyProfile document. Access is restricted to the user.
+     * @description Rule for documents in the `/users/{userId}/facultyProfiles/{facultyProfileId}` collection.
      * @path /users/{userId}/facultyProfiles/{facultyProfileId}
-     * @allow (create) Allows a user to create their own faculty profile if the userId and facultyProfileId match their auth UID.
-     * @allow (get) Allows a user to read their own faculty profile.
-     * @allow (update) Allows a user to update their own faculty profile.
-     * @allow (delete) Allows a user to delete their own faculty profile.
-     * @deny (create) Denies creating a faculty profile with a mismatched userId or facultyProfileId.
-     * @deny (get) Denies reading another user's faculty profile.
-     * @deny (update) Denies updating another user's faculty profile.
-     * @deny (delete) Denies deleting another user's faculty profile.
-     * @principle Enforces document ownership and protects user data.
+     * @allow (create) Authenticated user can create their own faculty profile if the user IDs match.
+     * @deny (create) Non-authenticated user cannot create any faculty profile.
+     * @allow (get, list) Authenticated user can read their own faculty profile if the user IDs match.
+     * @deny (get, list) Non-authenticated user cannot read any faculty profile.
+     * @allow (update, delete) Authenticated user can update/delete their own faculty profile if the user IDs match.
+     * @deny (update, delete) Non-authenticated user cannot update/delete any faculty profile.
+     * @principle Restricts access to a user's own data tree and validates relational integrity.
      */
     match /users/{userId}/facultyProfiles/{facultyProfileId} {
       allow create: if isOwner(userId) && userId == facultyProfileId;
-      allow get: if isOwner(userId) && userId == facultyProfileId;
-      allow update: if isExistingOwner(userId) && userId == facultyProfileId;
-      allow delete: if isExistingOwner(userId) && userId == facultyProfileId;
+      allow get: if isOwner(userId);
       allow list: if isOwner(userId);
+      allow update: if isExistingOwner(userId) && userId == facultyProfileId;
+      allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Stores industry profile data. The 'userId' corresponds to the Firebase Auth UID
-     *              and must match the ID of the industryProfile document. Access is restricted to the user.
+     * @description Rule for documents in the `/users/{userId}/industryProfiles/{industryProfileId}` collection.
      * @path /users/{userId}/industryProfiles/{industryProfileId}
-     * @allow (create) Allows a user to create their own industry profile if the userId and industryProfileId match their auth UID.
-     * @allow (get) Allows a user to read their own industry profile.
-     * @allow (update) Allows a user to update their own industry profile.
-     * @allow (delete) Allows a user to delete their own industry profile.
-     * @deny (create) Denies creating an industry profile with a mismatched userId or industryProfileId.
-     * @deny (get) Denies reading another user's industry profile.
-     * @deny (update) Denies updating another user's industry profile.
-     * @deny (delete) Denies deleting another user's industry profile.
-     * @principle Enforces document ownership and protects user data.
+     * @allow (create) Authenticated user can create their own industry profile if the user IDs match.
+     * @deny (create) Non-authenticated user cannot create any industry profile.
+     * @allow (get, list) Authenticated user can read their own industry profile if the user IDs match.
+     * @deny (get, list) Non-authenticated user cannot read any industry profile.
+     * @allow (update, delete) Authenticated user can update/delete their own industry profile if the user IDs match.
+     * @deny (update, delete) Non-authenticated user cannot update/delete any industry profile.
+     * @principle Restricts access to a user's own data tree and validates relational integrity.
      */
     match /users/{userId}/industryProfiles/{industryProfileId} {
       allow create: if isOwner(userId) && userId == industryProfileId;
-      allow get: if isOwner(userId) && userId == industryProfileId;
-      allow update: if isExistingOwner(userId) && userId == industryProfileId;
-      allow delete: if isExistingOwner(userId) && userId == industryProfileId;
+      allow get: if isOwner(userId);
       allow list: if isOwner(userId);
+      allow update: if isExistingOwner(userId) && userId == industryProfileId;
+      allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Stores opportunity postings. Access is controlled based on the 'industryProfileId' field,
-     *              which represents the owner of the opportunity.
+     * @description Rule for documents in the `/opportunities/{opportunityId}` collection.
      * @path /opportunities/{opportunityId}
-     * @allow (get) Allows anyone to read an opportunity.
-     * @allow (list) Allows anyone to list opportunities.
-     * @allow (create) Allows an industry profile to create an opportunity if the industryProfileId matches their UID.
-     * @allow (update) Allows the owner of the opportunity to update it.
-     * @allow (delete) Allows the owner of the opportunity to delete it.
-     * @deny (create) Denies creating an opportunity with a mismatched industryProfileId.
-     * @deny (update) Denies updating an opportunity if not the owner.
-     * @deny (delete) Denies deleting an opportunity if not the owner.
-     * @principle Public read, owner-only write access.
+     * @allow (create) Authenticated user can create an opportunity if their industryProfileId matches the document's industryProfileId.
+     * @deny (create) Non-authenticated user cannot create any opportunity.
+     * @allow (get, list) Any user can read any opportunity.
+     * @deny (get, list) N/A
+     * @allow (update, delete) Authenticated user can update/delete an opportunity if their industryProfileId matches the document's industryProfileId.
+     * @deny (update, delete) Non-authenticated user cannot update/delete any opportunity.
+     * @principle Enforces document ownership for writes and allows public reads.
      */
     match /opportunities/{opportunityId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if isSignedIn() && request.resource.data.industryProfileId in get(/databases/$(database)/documents/users/$(request.auth.uid)/industryProfiles/$(request.resource.data.industryProfileId)).data;
-      allow update: if isSignedIn() && request.resource.data.industryProfileId == resource.data.industryProfileId;
-      allow delete: if isSignedIn() && request.resource.data.industryProfileId == resource.data.industryProfileId;
+      allow get, list: if true;
+      allow create: if isSignedIn() && request.resource.data.industryProfileId != null && exists(/databases/$(database)/documents/users/$(request.auth.uid)/industryProfiles/$(request.resource.data.industryProfileId));
+      allow update: if isSignedIn() && resource != null && request.resource.data.industryProfileId == resource.data.industryProfileId && exists(/databases/$(database)/documents/users/$(request.auth.uid)/industryProfiles/$(resource.data.industryProfileId));
+      allow delete: if isSignedIn() && resource != null && exists(/databases/$(database)/documents/users/$(request.auth.uid)/industryProfiles/$(resource.data.industryProfileId));
     }
 
     /**
-     * @description Stores applications submitted by students for opportunities.
-     *              Access is controlled based on the 'studentProfileId' field, indicating the applicant.
+     * @description Rule for documents in the `/applications/{applicationId}` collection.
      * @path /applications/{applicationId}
-     * @allow (get) Allows anyone to read an application.
-     * @allow (list) Allows anyone to list applications.
-     * @allow (create) Allows a student to create an application if the studentProfileId matches their UID.
-     * @allow (update) Allows the owner of the application to update it.
-     * @allow (delete) Allows the owner of the application to delete it.
-     * @deny (create) Denies creating an application with a mismatched studentProfileId.
-     * @deny (update) Denies updating an application if not the owner.
-     * @deny (delete) Denies deleting an application if not the owner.
-     * @principle Public read, owner-only write access.
+     * @allow (create) Authenticated user can create an application if their studentProfileId matches the document's studentProfileId.
+     * @deny (create) Non-authenticated user cannot create any application.
+     * @allow (get, list) Any user can read any application.
+     * @deny (get, list) N/A
+     * @allow (update, delete) Authenticated user can update/delete an application if their studentProfileId matches the document's studentProfileId.
+     * @deny (update, delete) Non-authenticated user cannot update/delete any application.
+     * @principle Enforces document ownership for writes and allows public reads.
      */
     match /applications/{applicationId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if isSignedIn() && request.resource.data.studentProfileId in get(/databases/$(database)/documents/users/$(request.auth.uid)/studentProfiles/$(request.resource.data.studentProfileId)).data;
-      allow update: if isSignedIn() && request.resource.data.studentProfileId == resource.data.studentProfileId;
-      allow delete: if isSignedIn() && request.resource.data.studentProfileId == resource.data.studentProfileId;
+      allow get, list: if true;
+      allow create: if isSignedIn() && request.resource.data.studentProfileId != null && exists(/databases/$(database)/documents/users/$(request.auth.uid)/studentProfiles/$(request.resource.data.studentProfileId));
+      allow update: if isSignedIn() && resource != null && request.resource.data.studentProfileId == resource.data.studentProfileId && exists(/databases/$(database)/documents/users/$(request.auth.uid)/studentProfiles/$(resource.data.studentProfileId));
+      allow delete: if isSignedIn() && resource != null && exists(/databases/$(database)/documents/users/$(request.auth.uid)/studentProfiles/$(resource.data.studentProfileId));
     }
 
     /**
-     * @description Stores interests. No specific ownership; globally accessible.
+     * @description Rule for documents in the `/interests/{interestId}` collection.
      * @path /interests/{interestId}
-     * @allow (get) Allows anyone to read an interest.
-     * @allow (list) Allows anyone to list interests.
-     * @allow (create) Allows anyone to create an interest.
-     * @allow (update) Allows anyone to update an interest.
-     * @allow (delete) Allows anyone to delete an interest.
-     * @principle Public read and write access.
+     * @allow (create) Any user can create an interest.
+     * @deny (create) N/A
+     * @allow (get, list) Any user can read any interest.
+     * @deny (get, list) N/A
+     * @allow (update, delete) Any user can update/delete any interest.
+     * @deny (update, delete) N/A
+     * @principle Allows public read and write access.
      */
     match /interests/{interestId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if isAdmin();
-      allow update: if isAdmin();
-      allow delete: if isAdmin();
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
     }
 
     /**
-     * @description Marks a user as an admin. The existence of a document in this collection grants admin privileges.
-     *              Access is determined by the existence of the document with the UID as the document ID.
+     * @description Rule for documents in the `/roles_admin/{userId}` collection.
      * @path /roles_admin/{userId}
-     * @allow (create) Allows an admin to create an admin role.
-     * @allow (get) Allows anyone to read an admin role.
-     * @allow (update) Allows an admin to update an admin role.
-     * @allow (delete) Allows an admin to delete an admin role.
-     * @deny (create) Denies creating an admin role if not an admin.
-     * @deny (update) Denies updating an admin role if not an admin.
-     * @deny (delete) Denies deleting an admin role if not an admin.
-     * @principle Role-based access control.
+     * @allow (create) Authenticated user can create an admin role document if the userId matches their auth UID.
+     * @deny (create) Non-authenticated user cannot create any admin role document.
+     * @allow (get, list) Authenticated user can read their own admin role document if the userId matches their auth UID.
+     * @deny (get, list) Non-authenticated user cannot read any admin role document.
+     * @allow (update, delete) Authenticated user can update/delete their own admin role document if the userId matches their auth UID.
+     * @deny (update, delete) Non-authenticated user cannot update/delete any admin role document.
+     * @principle Enforces document ownership for writes.
      */
     match /roles_admin/{userId} {
-      allow create: if isAdmin();
-      allow get: if true;
-      allow update: if isAdmin();
-      allow delete: if isAdmin();
+      allow create: if isOwner(userId);
+      allow get: if isOwner(userId);
       allow list: if false;
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
     }
   }
 }

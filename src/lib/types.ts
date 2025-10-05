@@ -1,5 +1,6 @@
 
 
+
 export type Role = "student" | "faculty" | "industry" | "admin";
 
 export type User = {
@@ -18,7 +19,7 @@ export type Opportunity = {
   description: string;
   requiredSkills: string[];
   postedBy: string; // Industry user ID
-  credits?: number;
+  credits?: number | null;
 };
 
 export type ApplicationStatus = "Pending" | "Selected" | "Rejected" | "Completed";
@@ -54,7 +55,7 @@ export type Faculty = User & {
 
 export type Industry = User & {
   role: "industry";
-  company: string;
+  companyName: string;
 };
 
 export type Admin = User & {

@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,19 +13,29 @@ import { Textarea } from "@/components/ui/textarea";
 import { Save, Sparkles, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { generateOpportunityDescription } from "@/ai/flows/generate-opportunity-description";
-import type { Opportunity } from "@/lib/types";
-import { opportunities } from "@/lib/data";
-import { getIndustry } from "@/lib/data";
-
+import type { Opportunity, Industry } from "@/lib/types";
+import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
+import { addDoc, collection } from "firebase/firestore";
 
 export default function PostOpportunityPage() {
     const { toast } = useToast();
+    const router = useRouter();
+    const { user } = useUser();
+    const firestore = useFirestore();
+
+    const industryProfileRef = useMemoFirebase(() => {
+        if (!user) return null;
+        return doc(firestore, 'users', user.uid, 'industryProfiles', user.uid);
+    }, [firestore, user]);
+    const { data: industryUser } = useDoc<Industry>(industryProfileRef);
+
     const [title, setTitle] = useState('');
     const [type, setType] = useState<Opportunity['type'] | ''>('');
     const [skills, setSkills] = useState('');
     const [description, setDescription] = useState('');
     const [credits, setCredits] = useState<number | ''>('');
     const [isGenerating, setIsGenerating] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
 
     const handleGenerateDescription = async () => {
         if (!title || !skills) {
@@ -54,10 +65,10 @@ export default function PostOpportunityPage() {
     };
 
 
-    const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         
-        if (!title || !type || !skills || !description) {
+        if (!title || !type || !skills || !description || !user || !industryUser) {
             toast({
                 variant: "destructive",
                 title: "Incomplete Form",
@@ -65,35 +76,48 @@ export default function PostOpportunityPage() {
             });
             return;
         }
-
-        const requiredSkills = skills.split(',').map(s => s.trim()).filter(s => s);
-        const industryUser = getIndustry("user-3");
+        setIsSaving(true);
         
-        const newOpportunity: Opportunity = {
-            id: `opp-${Date.now()}`,
+        const requiredSkills = skills.split(',').map(s => s.trim()).filter(Boolean);
+        
+        const newOpportunity = {
             title,
             type: type as Opportunity['type'],
-            company: industryUser?.company || "New Company",
+            company: industryUser.companyName,
             description,
             requiredSkills,
-            postedBy: industryUser?.id || "user-3",
-            credits: credits ? Number(credits) : undefined,
+            postedBy: user.uid,
+            credits: credits ? Number(credits) : null,
         };
 
-        // Add to the in-memory array for front-end demonstration
-        opportunities.unshift(newOpportunity);
+        try {
+            const opportunitiesCollection = collection(firestore, 'opportunities');
+            await addDoc(opportunitiesCollection, newOpportunity);
 
-        toast({
-            title: "Opportunity Posted!",
-            description: `The "${title}" opportunity is now ready for student matching.`,
-        });
+            toast({
+                title: "Opportunity Posted!",
+                description: `The "${title}" opportunity is now ready for student matching.`,
+            });
+            
+            // Reset form
+            setTitle('');
+            setType('');
+            setSkills('');
+            setDescription('');
+            setCredits('');
+            
+            router.push('/industry');
 
-        // Reset form
-        setTitle('');
-        setType('');
-        setSkills('');
-        setDescription('');
-        setCredits('');
+        } catch (error) {
+            console.error("Error posting opportunity: ", error);
+             toast({
+                variant: "destructive",
+                title: "Save Failed",
+                description: "Could not post the opportunity. Please try again.",
+            });
+        } finally {
+            setIsSaving(false);
+        }
     }
   return (
     <div>
@@ -156,8 +180,8 @@ export default function PostOpportunityPage() {
                 </div>
 
                 <div className="flex justify-end">
-                    <Button type="submit">
-                        <Save className="mr-2 h-4 w-4" />
+                    <Button type="submit" disabled={isSaving}>
+                        {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
                         Save Opportunity
                     </Button>
                 </div>

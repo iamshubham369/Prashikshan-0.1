@@ -143,7 +143,7 @@ export default function Home() {
         </nav>
       </header>
       <main className="flex-1">
-        <section className="relative w-full h-[80vh] flex items-center justify-center text-center bg-cover bg-center" style={{ backgroundImage: "url('https://picsum.photos/seed/futuristic%20path/1600/1200')" }}>
+        <section className="relative w-full h-[80vh] flex items-center justify-center text-center bg-cover bg-center" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=2070&auto=format&fit=crop')" }} data-ai-hint="students collaborating">
             <div className="absolute inset-0 bg-black/60" />
             <div className="relative z-10 container px-4 md:px-6">
                 <div className="flex flex-col items-center space-y-4">
@@ -393,3 +393,5 @@ export default function Home() {
     </div>
   );
 }
+
+    

@@ -19,7 +19,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { useUser, useDoc, useCollection, useFirestore, useMemoFirebase } from "@/firebase";
 import type { Student, RecommendedOpportunity as RecommendedOpportunityType } from "@/lib/types";
-import { collection, query, where } from 'firebase/firestore';
+import { doc, collection, query, where } from 'firebase/firestore';
 
 export default function StudentDashboardPage() {
     const { user } = useUser();

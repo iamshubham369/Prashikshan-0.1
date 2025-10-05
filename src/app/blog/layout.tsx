@@ -25,6 +25,9 @@ export default function BlogLayout({ children }: { children: React.ReactNode }) 
           <Link href="/about" className="text-xs hover:underline underline-offset-4" prefetch={false}>
             About
           </Link>
+          <Link href="/faq" className="text-xs hover:underline underline-offset-4" prefetch={false}>
+            FAQ
+          </Link>
           <Link href="#" className="text-xs hover:underline underline-offset-4" prefetch={false}>
             Contact
           </Link>

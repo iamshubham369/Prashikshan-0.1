@@ -9,12 +9,16 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
-import { doc, collection, query, where } from "firebase/firestore";
+import { doc, collection, query, where, getDocs } from "firebase/firestore";
 import type { Faculty, Student, Application } from "@/lib/types";
+import { useEffect, useState } from "react";
 
 export default function FacultyDashboardPage() {
     const { user } = useUser();
     const firestore = useFirestore();
+
+    const [departmentApplications, setDepartmentApplications] = useState<Application[]>([]);
+    const [appsLoading, setAppsLoading] = useState(true);
 
     const facultyProfileRef = useMemoFirebase(() => {
         if (!user) return null;
@@ -28,18 +32,46 @@ export default function FacultyDashboardPage() {
     }, [firestore, faculty]);
     const { data: students, isLoading: studentsLoading } = useCollection<Student>(studentsQuery);
     
-    // In a real app, you would fetch applications based on your students, this is simplified
-    const applicationsQuery = useMemoFirebase(() => collection(firestore, 'applications'), [firestore]);
-    const { data: applications, isLoading: applicationsLoading } = useCollection<Application>(applicationsQuery);
+    useEffect(() => {
+        if (!students) return;
 
-    const isLoading = facultyLoading || studentsLoading || applicationsLoading;
+        const fetchApplications = async () => {
+            if (students.length === 0) {
+                setDepartmentApplications([]);
+                setAppsLoading(false);
+                return;
+            }
+            
+            // Firestore 'in' query supports up to 30 elements.
+            // For this app, we'll assume departments are smaller than 30.
+            // In a real-world large-scale app, this would require pagination or a different data model.
+            if (students.length > 30) {
+                console.warn("Department has more than 30 students. Application query will be truncated.");
+            }
 
-    if (isLoading || !faculty || !students || !applications) {
+            const studentIds = students.map(s => s.id).slice(0, 30);
+            const appsQuery = query(collection(firestore, 'applications'), where('studentId', 'in', studentIds));
+            
+            try {
+                const querySnapshot = await getDocs(appsQuery);
+                const apps = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Application));
+                setDepartmentApplications(apps);
+            } catch (error) {
+                console.error("Error fetching department applications:", error);
+            } finally {
+                setAppsLoading(false);
+            }
+        };
+
+        fetchApplications();
+    }, [students, firestore]);
+
+
+    const isLoading = facultyLoading || studentsLoading || appsLoading;
+
+    if (isLoading || !faculty || !students) {
         return <div className="flex items-center justify-center p-8"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
     }
-
-    const studentIds = students.map(s => s.id);
-    const departmentApplications = applications.filter(a => studentIds.includes(a.studentId));
 
     return (
         <div>

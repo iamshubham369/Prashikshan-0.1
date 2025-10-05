@@ -33,6 +33,6 @@ const chatFlow = ai.defineFlow(
       history,
     });
 
-    return response.text;
+    return response.text.replace(/\*\*/g, '\n');
   }
 );

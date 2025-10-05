@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from "react";
@@ -22,19 +23,27 @@ export default function SignupPage() {
   return (
     <Card className="w-full max-w-sm">
       <CardHeader>
-        <CardTitle className="text-2xl font-headline">Sign Up</CardTitle>
+        <CardTitle className="text-2xl font-headline">Create an Account</CardTitle>
         <CardDescription>
-          Create an account to get started.
+          Tell us who you are and create your account to get started.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
         <div className="grid gap-2">
-          <Label htmlFor="name">Name</Label>
+          <Label htmlFor="name">Full Name</Label>
           <Input id="name" placeholder="First Last" required />
         </div>
-         <div className="grid gap-2">
+        <div className="grid gap-2">
+          <Label htmlFor="email">Email</Label>
+          <Input id="email" type="email" placeholder="m@example.com" required />
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="password">Password</Label>
+          <Input id="password" type="password" required />
+        </div>
+        <div className="grid gap-2">
           <Label htmlFor="role">I am a...</Label>
-          <Select onValueChange={setRole}>
+          <Select onValueChange={setRole} value={role} required>
             <SelectTrigger id="role">
               <SelectValue placeholder="Select your role" />
             </SelectTrigger>
@@ -46,18 +55,10 @@ export default function SignupPage() {
             </SelectContent>
           </Select>
         </div>
-        <div className="grid gap-2">
-          <Label htmlFor="email">Email</Label>
-          <Input id="email" type="email" placeholder="m@example.com" required />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="password">Password</Label>
-          <Input id="password" type="password" required />
-        </div>
       </CardContent>
       <CardFooter className="flex flex-col gap-4">
         <Button className="w-full" asChild disabled={!role}>
-            <Link href={role ? `/${role}` : '#'}>Create account</Link>
+            <Link href={role ? `/${role}` : '#'}>Create Account</Link>
         </Button>
         <div className="text-center text-sm">
           Already have an account?{" "}
@@ -69,3 +70,5 @@ export default function SignupPage() {
     </Card>
   )
 }
+
+    

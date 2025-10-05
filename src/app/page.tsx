@@ -15,34 +15,6 @@ import type { Student } from "@/lib/types";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
-
-const roles = [
-  {
-    name: "Student",
-    icon: <User className="h-8 w-8" />,
-    description: "Find personalized opportunities and track your career growth.",
-    href: "/student",
-  },
-  {
-    name: "Faculty",
-    icon: <School className="h-8 w-8" />,
-    description: "Guide students and monitor their progress with powerful analytics.",
-    href: "/faculty",
-  },
-  {
-    name: "Industry",
-    icon: <Briefcase className="h-8 w-8" />,
-    description: "Discover and recruit top talent by posting jobs and projects.",
-    href: "/industry",
-  },
-   {
-    name: "Admin",
-    icon: <Users className="h-8 w-8" />,
-    description: "Manage users, opportunities, and oversee the platform's ecosystem.",
-    href: "/admin",
-  },
-];
-
 const howItWorks = [
     {
         icon: <Search className="h-8 w-8" />,
@@ -211,38 +183,8 @@ export default function Home() {
                 </div>
             </div>
         </section>
-        
-        <section id="roles" className="w-full py-12 md:py-24 lg:py-32">
-          <div className="container px-4 md:px-6">
-            <div className="flex flex-col items-center justify-center space-y-4 text-center">
-              <div className="space-y-2">
-                <h2 className="text-3xl font-bold font-headline tracking-tighter sm:text-5xl">Choose Your Role</h2>
-                <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                  Select your role to access a dashboard tailored to your needs.
-                </p>
-              </div>
-            </div>
-            <div className="mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mt-12">
-              {roles.map((role) => (
-                <Link href={role.href} key={role.name} className="group">
-                  <Card className="h-full transition-all duration-300 ease-in-out group-hover:border-primary group-hover:shadow-lg group-hover:-translate-y-2">
-                    <CardHeader className="items-center text-center">
-                      <div className="p-4 rounded-full bg-primary/10 text-primary mb-4">
-                        {role.icon}
-                      </div>
-                      <CardTitle className="font-headline">{role.name}</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <CardDescription className="text-center">{role.description}</CardDescription>
-                    </CardContent>
-                  </Card>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
 
-        <section id="success-path" className="w-full py-12 md:py-24 lg:py-32 bg-muted">
+        <section id="success-path" className="w-full py-12 md:py-24 lg:py-32">
             <div className="container px-4 md:px-6">
                 <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
                     <h2 className="text-3xl font-bold font-headline tracking-tighter sm:text-5xl">From Classroom to Career</h2>
@@ -300,7 +242,7 @@ export default function Home() {
             </div>
         </section>
 
-        <section id="quick-start" className="w-full py-12 md:py-24 lg:py-32">
+        <section id="quick-start" className="w-full py-12 md:py-24 lg:py-32 bg-muted">
             <div className="container px-4 md:px-6">
                 <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
                     <h2 className="text-3xl font-bold font-headline tracking-tighter sm:text-5xl">Get Started in Minutes</h2>
@@ -361,7 +303,7 @@ export default function Home() {
             </div>
         </section>
 
-        <section id="gamification" className="w-full py-12 md:py-24 lg:py-32 bg-muted">
+        <section id="gamification" className="w-full py-12 md:py-24 lg:py-32 bg-background">
             <div className="container grid items-center gap-8 px-4 md:px-6 lg:grid-cols-2 lg:gap-16">
                 <div className="space-y-4">
                     <div className="inline-block rounded-lg bg-primary/10 px-3 py-1 text-sm text-primary font-medium">Get Rewarded</div>
@@ -394,7 +336,7 @@ export default function Home() {
             </div>
         </section>
 
-        <section id="blog" className="w-full py-12 md:py-24 lg:py-32">
+        <section id="blog" className="w-full py-12 md:py-24 lg:py-32 bg-muted">
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
               <div className="inline-block rounded-lg bg-primary/10 px-3 py-1 text-sm text-primary font-medium">
@@ -449,3 +391,5 @@ export default function Home() {
     </div>
   );
 }
+
+    

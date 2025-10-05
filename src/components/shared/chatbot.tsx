@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useRef, useEffect, Suspense } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import dynamic from 'next/dynamic';
 import { Loader2, MessageSquare, Send, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,6 +15,10 @@ import { nanoid } from 'nanoid';
 import { cn } from '@/lib/utils';
 import { Logo } from '../icons';
 import type { ChatMessage as ChatMessageType } from '@/ai/schemas/chatbot';
+
+const AnimatePresence = dynamic(() => import('framer-motion').then(mod => mod.AnimatePresence), { ssr: false });
+const motion = dynamic(() => import('framer-motion').then(mod => mod.motion), { ssr: false });
+
 
 type ChatMessage = {
     id: string;
@@ -37,35 +41,39 @@ export function Chatbot() {
   return (
     <>
       <div className="fixed bottom-6 right-6 z-50">
-        <AnimatePresence>
-          {!isOpen && (
-            <motion.div
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-            >
-              <Button size="icon" className="rounded-full h-14 w-14 shadow-lg" onClick={() => setIsOpen(true)}>
-                <MessageSquare className="h-6 w-6" />
-              </Button>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <Suspense fallback={null}>
+            <AnimatePresence>
+            {!isOpen && (
+                <motion.div
+                initial={{ scale: 0, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0, opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                >
+                <Button size="icon" className="rounded-full h-14 w-14 shadow-lg" onClick={() => setIsOpen(true)}>
+                    <MessageSquare className="h-6 w-6" />
+                </Button>
+                </motion.div>
+            )}
+            </AnimatePresence>
+        </Suspense>
       </div>
 
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: 50 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 50 }}
-            transition={{ duration: 0.3, ease: 'easeOut' }}
-            className="fixed bottom-6 right-6 z-50"
-          >
-            <ChatWindow onClose={() => setIsOpen(false)} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+       <Suspense fallback={null}>
+            <AnimatePresence>
+                {isOpen && (
+                <motion.div
+                    initial={{ opacity: 0, y: 50 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 50 }}
+                    transition={{ duration: 0.3, ease: 'easeOut' }}
+                    className="fixed bottom-6 right-6 z-50"
+                >
+                    <ChatWindow onClose={() => setIsOpen(false)} />
+                </motion.div>
+                )}
+            </AnimatePresence>
+       </Suspense>
     </>
   );
 }

@@ -1,5 +1,6 @@
+
 import { getStudent } from "@/lib/data";
-import { BarChart2, Briefcase, LayoutDashboard, Star } from "lucide-react";
+import { BarChart2, Briefcase, LayoutDashboard, Star, Bookmark } from "lucide-react";
 import { DashboardHeader } from "@/components/shared/dashboard-header";
 
 const navLinks = [
@@ -7,6 +8,11 @@ const navLinks = [
     href: "/student",
     label: "Dashboard",
     icon: <LayoutDashboard />,
+  },
+  {
+    href: "/student/internships",
+    label: "Internships",
+    icon: <Bookmark />,
   },
   {
     href: "/student/recommendations",

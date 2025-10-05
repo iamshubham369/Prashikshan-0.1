@@ -1,0 +1,394 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the CareerConnect platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user."
+        },
+        "role": {
+          "type": "string",
+          "description": "The role of the user (e.g., Student, Faculty, Industry, Admin)."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the user.",
+          "format": "email"
+        },
+        "profileId": {
+          "type": "string",
+          "description": "Reference to the user's profile (StudentProfile, FacultyProfile, IndustryProfile, etc.). (Relationship: User 1:1 UserProfile)"
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "email",
+        "profileId"
+      ]
+    },
+    "StudentProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "StudentProfile",
+      "type": "object",
+      "description": "Represents the profile of a student user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the student profile."
+        },
+        "name": {
+          "type": "string",
+          "description": "The student's full name."
+        },
+        "department": {
+          "type": "string",
+          "description": "The student's department or major."
+        },
+        "skills": {
+          "type": "array",
+          "description": "List of skills possessed by the student.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "interestIds": {
+          "type": "array",
+          "description": "References to Interests. (Relationship: StudentProfile N:N Interest)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "department",
+        "skills"
+      ]
+    },
+    "FacultyProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "FacultyProfile",
+      "type": "object",
+      "description": "Represents the profile of a faculty member.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the faculty profile."
+        },
+        "name": {
+          "type": "string",
+          "description": "The faculty member's full name."
+        },
+        "department": {
+          "type": "string",
+          "description": "The faculty member's department."
+        },
+        "expertise": {
+          "type": "array",
+          "description": "List of areas of expertise of the faculty member.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "department",
+        "expertise"
+      ]
+    },
+    "IndustryProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "IndustryProfile",
+      "type": "object",
+      "description": "Represents the profile of an industry partner.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the industry profile."
+        },
+        "companyName": {
+          "type": "string",
+          "description": "The name of the company."
+        },
+        "contactName": {
+          "type": "string",
+          "description": "The name of the contact person."
+        },
+        "contactEmail": {
+          "type": "string",
+          "description": "The email address of the contact person.",
+          "format": "email"
+        }
+      },
+      "required": [
+        "id",
+        "companyName",
+        "contactName",
+        "contactEmail"
+      ]
+    },
+    "Opportunity": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Opportunity",
+      "type": "object",
+      "description": "Represents an internship, workshop, or project opportunity.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the opportunity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the opportunity."
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of opportunity (e.g., Internship, Workshop, Project)."
+        },
+        "companyName": {
+          "type": "string",
+          "description": "The name of the company offering the opportunity."
+        },
+        "requiredSkills": {
+          "type": "array",
+          "description": "List of required skills for the opportunity.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the opportunity."
+        },
+        "industryProfileId": {
+          "type": "string",
+          "description": "Reference to IndustryProfile. (Relationship: IndustryProfile 1:N Opportunity)"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "type",
+        "companyName",
+        "requiredSkills",
+        "description",
+        "industryProfileId"
+      ]
+    },
+    "Application": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Application",
+      "type": "object",
+      "description": "Represents a student's application to an opportunity.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the application."
+        },
+        "studentProfileId": {
+          "type": "string",
+          "description": "Reference to StudentProfile. (Relationship: StudentProfile 1:N Application)"
+        },
+        "opportunityId": {
+          "type": "string",
+          "description": "Reference to Opportunity. (Relationship: Opportunity 1:N Application)"
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the application (e.g., Pending, Selected, Rejected)."
+        },
+        "applicationDate": {
+          "type": "string",
+          "description": "Date the application was submitted.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "studentProfileId",
+        "opportunityId",
+        "status",
+        "applicationDate"
+      ]
+    },
+    "Interest": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Interest",
+      "type": "object",
+      "description": "Represents a student's area of interest.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the interest."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the area of interest."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user accounts.  The 'userId' parameter is the Firebase Auth UID. The 'profileId' field references the corresponding profile document (StudentProfile, FacultyProfile, or IndustryProfile) under the user's document.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/studentProfiles/{studentProfileId}",
+        "definition": {
+          "entityName": "StudentProfile",
+          "schema": {
+            "$ref": "#/backend/entities/StudentProfile"
+          },
+          "description": "Stores student profile data. The 'userId' corresponds to the Firebase Auth UID and must match the ID of the studentProfile document. Access is restricted to the user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the user who owns this profile."
+            },
+            {
+              "name": "studentProfileId",
+              "description": "The unique identifier for the student profile document. Must match the userId."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/facultyProfiles/{facultyProfileId}",
+        "definition": {
+          "entityName": "FacultyProfile",
+          "schema": {
+            "$ref": "#/backend/entities/FacultyProfile"
+          },
+          "description": "Stores faculty profile data. The 'userId' corresponds to the Firebase Auth UID and must match the ID of the facultyProfile document. Access is restricted to the user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the user who owns this profile."
+            },
+            {
+              "name": "facultyProfileId",
+              "description": "The unique identifier for the faculty profile document. Must match the userId."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/industryProfiles/{industryProfileId}",
+        "definition": {
+          "entityName": "IndustryProfile",
+          "schema": {
+            "$ref": "#/backend/entities/IndustryProfile"
+          },
+          "description": "Stores industry profile data. The 'userId' corresponds to the Firebase Auth UID and must match the ID of the industryProfile document. Access is restricted to the user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the user who owns this profile."
+            },
+            {
+              "name": "industryProfileId",
+              "description": "The unique identifier for the industry profile document. Must match the userId."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/opportunities/{opportunityId}",
+        "definition": {
+          "entityName": "Opportunity",
+          "schema": {
+            "$ref": "#/backend/entities/Opportunity"
+          },
+          "description": "Stores opportunity postings. Access is controlled based on the 'industryProfileId' field, which represents the owner of the opportunity.",
+          "params": [
+            {
+              "name": "opportunityId",
+              "description": "The unique identifier for the opportunity."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/applications/{applicationId}",
+        "definition": {
+          "entityName": "Application",
+          "schema": {
+            "$ref": "#/backend/entities/Application"
+          },
+          "description": "Stores applications submitted by students for opportunities. Access is controlled based on the 'studentProfileId' field, indicating the applicant.",
+          "params": [
+            {
+              "name": "applicationId",
+              "description": "The unique identifier for the application."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/interests/{interestId}",
+        "definition": {
+          "entityName": "Interest",
+          "schema": {
+            "$ref": "#/backend/entities/Interest"
+          },
+          "description": "Stores interests. No specific ownership; globally accessible.",
+          "params": [
+            {
+              "name": "interestId",
+              "description": "The unique identifier for the interest."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "role",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Marks a user as an admin. The existence of a document in this collection grants admin privileges. Access is determined by the existence of the document with the UID as the document ID.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the admin user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to ensure security, scalability, and ease of debugging, while adhering to the principles of Authorization Independence, Clarity of Intent, DBAC (Database-Based Access Control), and QAPs (Rules are not Filters). It leverages denormalization and structural segregation to achieve these goals.\n\n*   **Authorization Independence:** User roles and memberships are denormalized where necessary to avoid using `get()` calls in security rules. For example, the `opportunities` collection will include the `industryProfileId` field to allow direct association with the industry profile who owns the opportunities. The `Application` collection uses the `studentProfileId` field to associate with student profile.\n\n*   **Structural Segregation:** Each collection houses documents with a homogeneous security posture. User profiles (StudentProfile, FacultyProfile, and IndustryProfile) are stored under the `/users/{userId}` collection to restrict access based on user ID, ensuring private data is properly secured. Separate top-level collections like `opportunities` ensure distinct security rules.\n\n*   **Access Modeling:** Path-based ownership is employed for user-owned data (e.g., user profiles). The Membership Map approach is not applicable in the current set of entities but can be extended if collaborative features are added in the future. Global roles are implemented using the existence of documents in dedicated collections like `/roles_admin/{uid}`.\n\n*   **QAPs (Rules are not Filters):** The structure supports secure `list` operations by ensuring that each collection contains documents with similar access requirements. Segregation of roles and profiles into different collections enables efficient filtering and access control without exposing sensitive data.\n\nThis design ensures that security rules are simple, robust, and easily debuggable, promoting a clear separation of concerns and scalable access control."
+  }
+}

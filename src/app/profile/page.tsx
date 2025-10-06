@@ -10,23 +10,16 @@ import { Label } from "@/components/ui/label";
 import { ArrowLeft, Save, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useToast } from '@/hooks/use-toast';
+import { users } from '@/lib/data';
 import type { Student } from '@/lib/types';
 import { Textarea } from '@/components/ui/textarea';
-import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
-import { doc, setDoc } from 'firebase/firestore';
 
 export default function ProfilePage() {
     const { toast } = useToast();
-    const { user, isUserLoading } = useUser();
-    const firestore = useFirestore();
     const [isSaving, setIsSaving] = useState(false);
 
-    const studentProfileRef = useMemoFirebase(() => {
-        if (!user) return null;
-        return doc(firestore, 'users', user.uid, 'studentProfiles', user.uid);
-    }, [firestore, user]);
-
-    const { data: student, isLoading: isProfileLoading } = useDoc<Student>(studentProfileRef);
+    // Using static data for this example
+    const student = users.find(u => u.id === 'user-1') as Student;
 
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
@@ -37,54 +30,37 @@ export default function ProfilePage() {
         if (student) {
             setName(student.name || '');
             setEmail(student.email || '');
-            setSkills(student.skills?.join(', ') || '');
-            setInterests(student.interests?.join(', ') || '');
+            setSkills(student.skills.join(', ') || '');
+            setInterests(student.interests.join(', ') || '');
         }
     }, [student]);
 
     const handleSaveChanges = async () => {
-        if (!user || !student) return;
-        
         setIsSaving(true);
-        const profileDataToUpdate = {
-            ...student,
-            name,
-            email,
-            skills: skills.split(',').map(s => s.trim()).filter(Boolean),
-            interests: interests.split(',').map(i => i.trim()).filter(Boolean),
-        };
 
-        const userDocToUpdate = {
-            name,
-            email,
+        // Simulate an API call
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        
+        // Find student in memory and update
+        const studentIndex = users.findIndex(u => u.id === student.id);
+        if(studentIndex !== -1) {
+            const updatedStudent = {
+                ...users[studentIndex],
+                name,
+                email,
+                skills: skills.split(',').map(s => s.trim()).filter(Boolean),
+                interests: interests.split(',').map(i => i.trim()).filter(Boolean),
+            };
+            users[studentIndex] = updatedStudent as Student;
         }
 
-        try {
-            const userDocRef = doc(firestore, 'users', user.uid);
-            // We use merge:true to avoid overwriting the whole document
-            await setDoc(userDocRef, userDocToUpdate, { merge: true });
-            await setDoc(studentProfileRef!, profileDataToUpdate, { merge: true });
-
-            toast({
-                title: 'Profile Updated!',
-                description: 'Your changes have been saved successfully.',
-            });
-        } catch (error) {
-             console.error("Error updating profile: ", error);
-             toast({
-                variant: 'destructive',
-                title: 'Update Failed',
-                description: 'Could not save your changes. Please try again.',
-            });
-        } finally {
-            setIsSaving(false);
-        }
+        setIsSaving(false);
+        toast({
+            title: 'Profile Updated!',
+            description: 'Your changes have been saved successfully.',
+        });
     };
     
-    if (isUserLoading || isProfileLoading) {
-        return <div className="flex justify-center items-center h-screen"><Loader2 className="h-8 w-8 animate-spin" /></div>
-    }
-
     if (!student) {
         return <div>Could not load student profile.</div>
     }
@@ -113,7 +89,7 @@ export default function ProfilePage() {
                             </div>
                             <div className="grid gap-2">
                                 <Label>Role</Label>
-                                <Input readOnly disabled value={student.role ? student.role.charAt(0).toUpperCase() + student.role.slice(1) : ''} />
+                                <Input readOnly disabled value={student.role.charAt(0).toUpperCase() + student.role.slice(1)} />
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="skills">Skills</Label>

@@ -15,13 +15,12 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import type { Application, ApplicationStatus, Student, Opportunity } from '@/lib/types';
-import { ArrowLeft, BookOpen, Award, CheckCircle, X, Check, Loader2 } from 'lucide-react';
+import { applications, getStudent, getOpportunity } from '@/lib/data';
+import type { ApplicationStatus, Student } from '@/lib/types';
+import { ArrowLeft, BookOpen, Award, CheckCircle, X, Check } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { MoreHorizontal } from 'lucide-react';
-import { useDoc, useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { doc, collection, query, where } from 'firebase/firestore';
 
 const statusColors: Record<ApplicationStatus, "default" | "secondary" | "destructive"> = {
     Pending: "secondary",
@@ -33,29 +32,8 @@ const statusColors: Record<ApplicationStatus, "default" | "secondary" | "destruc
 export default function FacultyStudentDetailPage() {
   const params = useParams();
   const studentId = params.studentId as string;
-  const firestore = useFirestore();
-
-  const studentProfileRef = useMemoFirebase(() => {
-    if (!studentId) return null;
-    return doc(firestore, 'users', studentId, 'studentProfiles', studentId);
-  }, [firestore, studentId]);
-  const { data: student, isLoading: isStudentLoading } = useDoc<Student>(studentProfileRef);
-
-  const applicationsQuery = useMemoFirebase(() => {
-    if (!studentId) return null;
-    return query(collection(firestore, 'applications'), where('studentId', '==', studentId));
-  }, [firestore, studentId]);
-  const { data: studentApplications, isLoading: areApplicationsLoading } = useCollection<Application>(applicationsQuery);
-
-  const opportunitiesRef = useMemoFirebase(() => collection(firestore, 'opportunities'), [firestore]);
-  const { data: opportunities, isLoading: areOpportunitiesLoading } = useCollection<Opportunity>(opportunitiesRef);
-  
-  const getOpportunity = (id: string) => opportunities?.find(o => o.id === id);
-  const isLoading = isStudentLoading || areApplicationsLoading || areOpportunitiesLoading;
-
-  if (isLoading) {
-    return <div className="flex items-center justify-center p-8"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
-  }
+  const student = getStudent(studentId);
+  const studentApplications = applications.filter(a => a.studentId === studentId);
 
   if (!student) {
     notFound();
@@ -72,7 +50,7 @@ export default function FacultyStudentDetailPage() {
              <div className="flex items-center gap-3">
                 <Avatar className="h-10 w-10">
                     <AvatarImage src={student.avatarUrl} alt={student.name} />
-                    <AvatarFallback>{student.name?.charAt(0)}</AvatarFallback>
+                    <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
                 </Avatar>
                 <div>
                     <h1 className="text-2xl font-bold font-headline">{student.name}</h1>
@@ -98,7 +76,7 @@ export default function FacultyStudentDetailPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {studentApplications && studentApplications.length > 0 ? studentApplications.map((app) => {
+              {studentApplications.map((app) => {
                 const opportunity = getOpportunity(app.opportunityId);
                 if (!opportunity) return null;
                 return (
@@ -150,11 +128,7 @@ export default function FacultyStudentDetailPage() {
                     </TableCell>
                   </TableRow>
                 )
-              }) : (
-                <TableRow>
-                    <TableCell colSpan={5} className="text-center h-24">This student has not submitted any applications yet.</TableCell>
-                </TableRow>
-              )}
+              })}
             </TableBody>
           </Table>
         </CardContent>

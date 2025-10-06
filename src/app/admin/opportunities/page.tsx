@@ -14,27 +14,11 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, FilePlus, Trash, Users, Loader2 } from "lucide-react";
+import { MoreHorizontal, FilePlus, Trash, Users } from "lucide-react";
 import Link from "next/link";
-import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
-import { collection, query, where } from 'firebase/firestore';
-import type { Opportunity, Application } from "@/lib/types";
+import { opportunities, applications } from "@/lib/data";
 
 export default function AdminOpportunitiesPage() {
-  const firestore = useFirestore();
-
-  const opportunitiesQuery = useMemoFirebase(() => collection(firestore, 'opportunities'), [firestore]);
-  const { data: opportunities, isLoading: opportunitiesLoading } = useCollection<Opportunity>(opportunitiesQuery);
-
-  const applicationsQuery = useMemoFirebase(() => collection(firestore, 'applications'), [firestore]);
-  const { data: applications, isLoading: applicationsLoading } = useCollection<Application>(applicationsQuery);
-
-  const isLoading = opportunitiesLoading || applicationsLoading;
-
-  if (isLoading) {
-    return <div className="flex items-center justify-center p-8"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
-  }
-
   return (
     <div>
       <PageHeader
@@ -59,12 +43,12 @@ export default function AdminOpportunitiesPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {opportunities && opportunities.map((opp) => {
-                const appCount = applications?.filter(a => a.opportunityId === opp.id).length || 0;
+              {opportunities.map((opp) => {
+                const appCount = applications.filter(a => a.opportunityId === opp.id).length;
                 return (
                 <TableRow key={opp.id}>
                   <TableCell className="font-medium">{opp.title}</TableCell>
-                  <TableCell>{opp.companyName}</TableCell>
+                  <TableCell>{opp.company}</TableCell>
                    <TableCell>
                     <Badge variant="outline">{opp.type}</Badge>
                   </TableCell>
@@ -103,5 +87,3 @@ export default function AdminOpportunitiesPage() {
     </div>
   );
 }
-
-    

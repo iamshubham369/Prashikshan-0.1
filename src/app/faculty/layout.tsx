@@ -1,11 +1,9 @@
 
 'use client';
 
-import { useUser, useDoc, useMemoFirebase } from "@/firebase";
+import { users } from "@/lib/data";
 import { BarChart, LayoutDashboard, Users } from "lucide-react";
 import { DashboardHeader } from "@/components/shared/dashboard-header";
-import { doc } from 'firebase/firestore';
-import { useFirestore } from "@/firebase";
 import type { Faculty } from "@/lib/types";
 
 const navLinks = [
@@ -27,19 +25,7 @@ const navLinks = [
 ];
 
 export default function FacultyLayout({ children }: { children: React.ReactNode }) {
-    const { user, isUserLoading } = useUser();
-    const firestore = useFirestore();
-
-    const facultyProfileRef = useMemoFirebase(() => {
-        if (!user) return null;
-        return doc(firestore, 'users', user.uid, 'facultyProfiles', user.uid);
-    }, [firestore, user]);
-
-    const { data: faculty, isLoading: isProfileLoading } = useDoc<Faculty>(facultyProfileRef);
-
-    if (isUserLoading || isProfileLoading) {
-        return <div>Loading...</div>; // Or a proper loading skeleton
-    }
+    const faculty = users.find(u => u.role === 'faculty') as Faculty;
 
     if (!faculty) {
         return <div>Faculty member not found. Please log in or sign up with a faculty account.</div>;

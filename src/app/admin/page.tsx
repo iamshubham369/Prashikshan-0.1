@@ -2,16 +2,15 @@
 'use client';
 import { PageHeader } from "@/components/shared/page-header";
 import { StatsCard } from "@/components/shared/stats-card";
-import { Briefcase, Building, FileText, School, Users, Loader2 } from "lucide-react";
+import { Briefcase, Building, FileText, School, Users } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, XAxis, Pie, PieChart } from "recharts";
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import type { ApplicationStatus, Role, User, Opportunity, Application } from "@/lib/types";
-import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
-import { collection } from 'firebase/firestore';
+import { users, opportunities, applications } from "@/lib/data";
+import type { ApplicationStatus, Role } from "@/lib/types";
 
 const roleColors: Record<Role, "default" | "secondary" | "outline" | "destructive"> = {
     student: "default",
@@ -21,23 +20,6 @@ const roleColors: Record<Role, "default" | "secondary" | "outline" | "destructiv
 };
 
 export default function AdminDashboardPage() {
-    const firestore = useFirestore();
-
-    const usersQuery = useMemoFirebase(() => collection(firestore, 'users'), [firestore]);
-    const { data: users, isLoading: usersLoading } = useCollection<User>(usersQuery);
-
-    const opportunitiesQuery = useMemoFirebase(() => collection(firestore, 'opportunities'), [firestore]);
-    const { data: opportunities, isLoading: opportunitiesLoading } = useCollection<Opportunity>(opportunitiesQuery);
-
-    const applicationsQuery = useMemoFirebase(() => collection(firestore, 'applications'), [firestore]);
-    const { data: applications, isLoading: applicationsLoading } = useCollection<Application>(applicationsQuery);
-
-    const isLoading = usersLoading || opportunitiesLoading || applicationsLoading;
-
-    if (isLoading || !users || !opportunities || !applications) {
-        return <div className="flex items-center justify-center p-8"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
-    }
-
     const userRoleData = users.reduce((acc, user) => {
         const role = user.role.charAt(0).toUpperCase() + user.role.slice(1);
         const existing = acc.find(item => item.role === role);
@@ -74,8 +56,8 @@ export default function AdminDashboardPage() {
         completed: { label: 'Completed', color: 'hsl(var(--chart-1))' },
     }
 
-    const recentUsers = [...users].sort((a, b) => (b as any).createdAt?.seconds - (a as any).createdAt?.seconds).slice(0,5);
-    const recentOpportunities = [...opportunities].sort((a, b) => (b as any).createdAt?.seconds - (a as any).createdAt?.seconds).slice(0,5);
+    const recentUsers = [...users].slice(0,5);
+    const recentOpportunities = [...opportunities].slice(0,5);
 
     return (
         <div>
@@ -186,7 +168,7 @@ export default function AdminDashboardPage() {
                                             <div className="text-sm text-muted-foreground">{opp.type}</div>
                                         </TableCell>
                                         <TableCell>
-                                           {opp.companyName}
+                                           {opp.company}
                                         </TableCell>
                                     </TableRow>
                                 ))}
@@ -198,5 +180,3 @@ export default function AdminDashboardPage() {
         </div>
     )
 }
-
-    

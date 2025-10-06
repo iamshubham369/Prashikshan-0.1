@@ -15,12 +15,11 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, Check, X, BookOpen, Award, Loader2 } from "lucide-react";
+import { MoreHorizontal, Check, X, BookOpen, Award } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { ApplicationStatus, Application, Opportunity, Student } from "@/lib/types";
+import { applications as allApplications, opportunities as allOpportunities, getStudent, getOpportunity } from "@/lib/data";
+import type { ApplicationStatus } from "@/lib/types";
 import Link from 'next/link';
-import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
-import { collection, query, where, doc } from 'firebase/firestore';
 import { useMemo } from 'react';
 
 const statusColors: Record<ApplicationStatus, "default" | "secondary" | "destructive"> = {
@@ -33,36 +32,18 @@ const statusColors: Record<ApplicationStatus, "default" | "secondary" | "destruc
 export default function AdminApplicationsPage() {
     const searchParams = useSearchParams();
     const opportunityId = searchParams.get('opportunityId');
-    const firestore = useFirestore();
 
-    const applicationsQuery = useMemoFirebase(() => {
-        if (opportunityId) {
-            return query(collection(firestore, 'applications'), where('opportunityId', '==', opportunityId));
+    const applications = useMemo(() => {
+        if (!opportunityId) {
+            return allApplications;
         }
-        return collection(firestore, 'applications');
-    }, [firestore, opportunityId]);
-
-    const { data: applications, isLoading: applicationsLoading } = useCollection<Application>(applicationsQuery);
-
-    const opportunitiesQuery = useMemoFirebase(() => collection(firestore, 'opportunities'), [firestore]);
-    const { data: opportunities, isLoading: opportunitiesLoading } = useCollection<Opportunity>(opportunitiesQuery);
-
-    const usersQuery = useMemoFirebase(() => collection(firestore, 'users'), [firestore]);
-    const { data: users, isLoading: usersLoading } = useCollection<Student>(usersQuery);
+        return allApplications.filter(app => app.opportunityId === opportunityId);
+    }, [opportunityId]);
 
     const opportunity = useMemo(() => {
-        if (!opportunities) return null;
-        return opportunityId ? opportunities.find(o => o.id === opportunityId) : null;
-    }, [opportunities, opportunityId]);
+        return opportunityId ? getOpportunity(opportunityId) : null;
+    }, [opportunityId]);
 
-    const getStudent = (studentId: string) => users?.find(u => u.id === studentId);
-    
-    const isLoading = applicationsLoading || opportunitiesLoading || usersLoading;
-
-    if (isLoading) {
-        return <div className="flex items-center justify-center p-8"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
-    }
-    
     // If filtering by a specific opportunity, but that opportunity doesn't exist or isn't found.
     if (opportunityId && !opportunity) {
         return <div className="text-center p-8">Opportunity not found.</div>
@@ -87,9 +68,9 @@ export default function AdminApplicationsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {applications && applications.map((app) => {
+              {applications.map((app) => {
                 const student = getStudent(app.studentId);
-                const opp = opportunities?.find(o => o.id === app.opportunityId);
+                const opp = getOpportunity(app.opportunityId);
                 if (!student || !opp) return null;
 
                 return (

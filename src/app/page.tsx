@@ -11,8 +11,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { useUser, useAuth } from "@/firebase";
-import { signOut } from "firebase/auth";
+import { useState, useEffect } from "react";
+import type { User as UserType } from "@/lib/types";
 
 const howItWorks = [
     {
@@ -72,11 +72,22 @@ const blogPosts = [
 ]
 
 export default function Home() {
-    const { user, isUserLoading } = useUser();
-    const auth = useAuth();
+    const [user, setUser] = useState<UserType | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
 
-    const handleLogout = async () => {
-        await signOut(auth);
+    useEffect(() => {
+        // Simulate checking auth state on mount
+        // In a real app, this would be a call to your auth provider
+        const loggedInUser = localStorage.getItem('prashikshan-user');
+        if (loggedInUser) {
+            setUser(JSON.parse(loggedInUser));
+        }
+        setIsLoading(false);
+    }, []);
+
+    const handleLogout = () => {
+        localStorage.removeItem('prashikshan-user');
+        setUser(null);
     };
 
 
@@ -88,15 +99,15 @@ export default function Home() {
           <span className="text-xl font-bold font-headline tracking-tight text-foreground">Prashikshan</span>
         </Link>
         <nav className="ml-auto flex gap-4 sm:gap-6">
-            {isUserLoading ? (
+            {isLoading ? (
                 <div className="h-10 w-20 animate-pulse bg-muted rounded-md" />
             ) : user ? (
                  <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                     <Button variant="secondary" size="icon" className="rounded-full">
                         <Avatar className="h-8 w-8">
-                        <AvatarImage src={user.photoURL ?? `https://api.dicebear.com/8.x/bottts/svg?seed=${user.displayName}`} alt={user.displayName ?? 'User'} />
-                        <AvatarFallback>{user.displayName?.charAt(0) ?? 'U'}</AvatarFallback>
+                        <AvatarImage src={user.avatarUrl} alt={user.name ?? 'User'} />
+                        <AvatarFallback>{user.name?.charAt(0) ?? 'U'}</AvatarFallback>
                         </Avatar>
                         <span className="sr-only">Toggle user menu</span>
                     </Button>
@@ -104,13 +115,13 @@ export default function Home() {
                     <DropdownMenuContent align="end">
                     <DropdownMenuLabel className="font-normal">
                         <div className="flex flex-col space-y-1">
-                        <p className="text-sm font-medium leading-none">{user.displayName}</p>
+                        <p className="text-sm font-medium leading-none">{user.name}</p>
                         <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
                         </div>
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem asChild>
-                        <Link href="/student"><User className="mr-2 h-4 w-4" />Dashboard</Link>
+                        <Link href={`/${user.role}`}><User className="mr-2 h-4 w-4" />Dashboard</Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
                         <Link href="/profile"><User className="mr-2 h-4 w-4" />Profile</Link>

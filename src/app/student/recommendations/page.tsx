@@ -25,17 +25,13 @@ import { Badge } from '@/components/ui/badge';
 import { ChevronDown, FilePlus, Loader2, Award } from 'lucide-react';
 import { personalizedOpportunityRecommendations } from '@/ai/flows/personalized-opportunity-recommendations';
 import { useToast } from '@/hooks/use-toast';
-import type { RecommendedOpportunity, Opportunity, Student, Application } from '@/lib/types';
-import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
-import { doc, collection, addDoc, serverTimestamp, query, where } from 'firebase/firestore';
+import type { RecommendedOpportunity, Opportunity, Student } from '@/lib/types';
+import { users, opportunities as allOpportunities, applications } from '@/lib/data';
 
 type OpportunityType = Opportunity['type'];
 
 export default function RecommendationsPage() {
   const { toast } = useToast();
-  const { user } = useUser();
-  const firestore = useFirestore();
-
   const [recommendations, setRecommendations] = useState<RecommendedOpportunity[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isApplying, setIsApplying] = useState<string | null>(null);
@@ -43,30 +39,15 @@ export default function RecommendationsPage() {
     new Set(['Internship', 'Workshop', 'Project'])
   );
   
-  const studentProfileRef = useMemoFirebase(() => {
-    if (!user) return null;
-    return doc(firestore, 'users', user.uid, 'studentProfiles', user.uid);
-  }, [firestore, user]);
-  const { data: student, isLoading: isStudentLoading } = useDoc<Student>(studentProfileRef);
-  
-  const opportunitiesRef = useMemoFirebase(() => {
-    return collection(firestore, 'opportunities');
-  }, [firestore]);
-  const { data: opportunities, isLoading: areOpportunitiesLoading } = useCollection<Opportunity>(opportunitiesRef);
-
-  const applicationsQuery = useMemoFirebase(() => {
-    if (!user) return null;
-    return query(collection(firestore, "applications"), where("studentId", "==", user.uid));
-  }, [firestore, user]);
-  const { data: existingApplications, isLoading: areApplicationsLoading } = useCollection<Application>(applicationsQuery);
+  const student = users.find(u => u.id === 'user-1') as Student;
 
   const appliedOpportunityIds = useMemo(() => {
-    return new Set(existingApplications?.map(app => app.opportunityId));
-  }, [existingApplications]);
+    return new Set(applications.filter(a => a.studentId === student.id).map(app => app.opportunityId));
+  }, [student.id]);
 
 
   useEffect(() => {
-    if (isStudentLoading || areOpportunitiesLoading || !student || !opportunities) {
+    if (!student) {
         return;
     }
 
@@ -80,7 +61,7 @@ export default function RecommendationsPage() {
           interests: student.interests,
         };
         
-        const availableOpportunities = opportunities.map(o => ({
+        const availableOpportunities = allOpportunities.map(o => ({
             id: o.id,
             title: o.title,
             company: o.company,
@@ -95,7 +76,7 @@ export default function RecommendationsPage() {
         });
         
         const enrichedRecommendations = result.map(rec => {
-          const originalOpp = opportunities.find(o => o.title === rec.title && o.company === rec.company);
+          const originalOpp = allOpportunities.find(o => o.title === rec.title && o.company === rec.company);
           return {
             ...originalOpp!,
             ...rec,
@@ -117,40 +98,29 @@ export default function RecommendationsPage() {
     };
 
     generateRecommendations();
-  }, [student, opportunities, isStudentLoading, areOpportunitiesLoading, toast]);
+  }, [student, toast]);
 
   const handleApply = async (opportunityId: string) => {
-    if (!user) {
-        toast({ variant: 'destructive', title: 'You must be logged in to apply.' });
-        return;
-    }
     setIsApplying(opportunityId);
 
-    const newApplication = {
-        studentId: user.uid,
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 1000));
+
+    applications.push({
+        id: `app-${Date.now()}`,
+        studentId: student.id,
         opportunityId: opportunityId,
         status: 'Pending',
         appliedDate: new Date().toISOString(),
         logbook: [],
-    };
+    });
 
-    try {
-        const appCollectionRef = collection(firestore, 'applications');
-        await addDoc(appCollectionRef, newApplication);
-        toast({
-            title: 'Application Submitted!',
-            description: 'Your application has been sent successfully.',
-        });
-    } catch (error) {
-        console.error("Error submitting application:", error);
-        toast({
-            variant: 'destructive',
-            title: 'Submission Failed',
-            description: 'There was a problem submitting your application.',
-        });
-    } finally {
-        setIsApplying(null);
-    }
+    toast({
+        title: 'Application Submitted!',
+        description: 'Your application has been sent successfully.',
+    });
+    
+    setIsApplying(null);
   }
 
 
@@ -206,7 +176,7 @@ export default function RecommendationsPage() {
       </PageHeader>
       <Card>
         <CardContent className="p-0">
-          {isLoading || areApplicationsLoading ? (
+          {isLoading ? (
              <div className="flex flex-col items-center justify-center p-8 gap-4">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
                 <p className="text-muted-foreground">Our AI is finding the best opportunities for you...</p>
@@ -279,4 +249,3 @@ export default function RecommendationsPage() {
     </div>
   );
 }
-

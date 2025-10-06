@@ -3,7 +3,6 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { Chatbot } from '@/components/shared/chatbot';
 import { ClientOnly } from '@/components/shared/client-only';
-import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
   title: 'Prashikshan',
@@ -24,13 +23,11 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
-        <FirebaseClientProvider>
           {children}
           <ClientOnly>
             <Chatbot />
           </ClientOnly>
           <Toaster />
-        </FirebaseClientProvider>
       </body>
     </html>
   );

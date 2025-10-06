@@ -13,11 +13,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import type { Application, ApplicationStatus, Opportunity } from "@/lib/types";
-import { Edit, FileText, Lightbulb, Trash2, BookOpen, Loader2 } from "lucide-react";
+import { applications, getOpportunity } from "@/lib/data";
+import type { ApplicationStatus } from "@/lib/types";
+import { Edit, FileText, Lightbulb, Trash2, BookOpen } from "lucide-react";
 import Link from "next/link";
-import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, where } from "firebase/firestore";
 
 const statusColors: Record<ApplicationStatus, "default" | "secondary" | "destructive"> = {
     Pending: "secondary",
@@ -48,21 +47,8 @@ const applicationTips = [
 ]
 
 export default function ApplicationsPage() {
-  const { user } = useUser();
-  const firestore = useFirestore();
-
-  const applicationsQuery = useMemoFirebase(() => {
-    if (!user) return null;
-    return query(collection(firestore, "applications"), where("studentId", "==", user.uid));
-  }, [firestore, user]);
-  const { data: studentApplications, isLoading: applicationsLoading } = useCollection<Application>(applicationsQuery);
-  
-  const opportunitiesRef = useMemoFirebase(() => collection(firestore, "opportunities"), [firestore]);
-  const { data: opportunities, isLoading: opportunitiesLoading } = useCollection<Opportunity>(opportunitiesRef);
-
-  const getOpportunity = (id: string) => opportunities?.find(o => o.id === id);
-
-  const isLoading = applicationsLoading || opportunitiesLoading;
+  // In a real app, this would be filtered by the logged-in student's ID
+  const studentApplications = applications.filter(app => app.studentId === 'user-1');
 
   return (
     <div>
@@ -72,11 +58,6 @@ export default function ApplicationsPage() {
       />
       <Card>
         <CardContent className="p-0">
-          {isLoading ? (
-            <div className="flex items-center justify-center p-8">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            </div>
-          ) : (
             <Table>
               <TableHeader>
                 <TableRow>
@@ -88,9 +69,9 @@ export default function ApplicationsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {studentApplications && studentApplications.length > 0 ? studentApplications.map((app) => {
+                {studentApplications.map((app) => {
                   const opportunity = getOpportunity(app.opportunityId);
-                  if (!opportunity) return <TableRow key={app.id}><TableCell colSpan={5}>Loading opportunity data...</TableCell></TableRow>;
+                  if (!opportunity) return null;
                   return (
                     <TableRow key={app.id}>
                       <TableCell className="font-medium">{opportunity.title}</TableCell>
@@ -115,14 +96,9 @@ export default function ApplicationsPage() {
                       </TableCell>
                     </TableRow>
                   )
-                }) : (
-                  <TableRow>
-                    <TableCell colSpan={5} className="text-center h-24">You haven't applied to any opportunities yet.</TableCell>
-                  </TableRow>
-                )}
+                })}
               </TableBody>
             </Table>
-          )}
         </CardContent>
       </Card>
 

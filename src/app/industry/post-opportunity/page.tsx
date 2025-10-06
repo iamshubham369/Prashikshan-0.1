@@ -13,29 +13,21 @@ import { Textarea } from "@/components/ui/textarea";
 import { Save, Sparkles, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { generateOpportunityDescription } from "@/ai/flows/generate-opportunity-description";
-import type { Opportunity, Industry } from "@/lib/types";
-import { useUser, useFirestore, useDoc, useMemoFirebase, FirestorePermissionError, errorEmitter } from "@/firebase";
-import { addDoc, collection, doc } from "firebase/firestore";
+import { opportunities, getIndustry } from "@/lib/data";
+import type { Opportunity } from "@/lib/types";
 
 export default function PostOpportunityPage() {
     const { toast } = useToast();
     const router = useRouter();
-    const { user } = useUser();
-    const firestore = useFirestore();
-
-    const industryProfileRef = useMemoFirebase(() => {
-        if (!user) return null;
-        return doc(firestore, 'users', user.uid, 'industryProfiles', user.uid);
-    }, [firestore, user]);
-    const { data: industryUser } = useDoc<Industry>(industryProfileRef);
-
+    const industryUser = getIndustry("user-3")!;
+    
     const [title, setTitle] = useState('');
     const [type, setType] = useState<Opportunity['type'] | ''>('');
     const [skills, setSkills] = useState('');
     const [description, setDescription] = useState('');
     const [credits, setCredits] = useState<number | ''>('');
     const [isGenerating, setIsGenerating] = useState(false);
-    const [isSaving, setIsSaving = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
 
     const handleGenerateDescription = async () => {
         if (!title || !skills) {
@@ -68,7 +60,7 @@ export default function PostOpportunityPage() {
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         
-        if (!title || !type || !skills || !description || !user || !industryUser) {
+        if (!title || !type || !skills || !description) {
             toast({
                 variant: "destructive",
                 title: "Incomplete Form",
@@ -78,38 +70,28 @@ export default function PostOpportunityPage() {
         }
         setIsSaving(true);
         
-        const requiredSkills = skills.split(',').map(s => s.trim()).filter(Boolean);
-        
-        const newOpportunity = {
+        const newOpportunity: Opportunity = {
+            id: `opp-${Date.now()}`,
             title,
             type: type as Opportunity['type'],
-            companyName: industryUser.companyName,
+            company: industryUser.company,
             description,
-            requiredSkills,
-            industryProfileId: user.uid,
-            credits: credits ? Number(credits) : null,
+            requiredSkills: skills.split(',').map(s => s.trim()).filter(Boolean),
+            postedBy: industryUser.id,
+            credits: credits ? Number(credits) : undefined,
         };
 
-        const opportunitiesCollection = collection(firestore, 'opportunities');
-        addDoc(opportunitiesCollection, newOpportunity)
-          .then((docRef) => {
-            toast({
-                title: "Opportunity Posted!",
-                description: `The "${title}" opportunity is now live.`,
-            });
-            router.push('/industry');
-          })
-          .catch(async (serverError) => {
-            const permissionError = new FirestorePermissionError({
-              path: opportunitiesCollection.path,
-              operation: 'create',
-              requestResourceData: newOpportunity,
-            });
-            errorEmitter.emit('permission-error', permissionError);
-          })
-          .finally(() => {
-            setIsSaving(false);
-          });
+        // Simulate saving
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        opportunities.unshift(newOpportunity);
+
+        setIsSaving(false);
+        toast({
+            title: "Opportunity Posted!",
+            description: `The "${title}" opportunity is now live.`,
+        });
+        router.push('/industry');
+        router.refresh();
     }
   return (
     <div>

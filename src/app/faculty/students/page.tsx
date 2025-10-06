@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { PageHeader } from '@/components/shared/page-header';
 import { Button } from '@/components/ui/button';
@@ -15,68 +15,25 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
+import { getFaculty, getStudentsByDepartment, users } from '@/lib/data';
 import type { Student, Faculty } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { MoreHorizontal, Send, Eye, Loader2 } from 'lucide-react';
+import { MoreHorizontal, Send, Eye } from 'lucide-react';
 import { RecommendStudentDialog } from '@/components/faculty/recommend-student-dialog';
-import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
-import { doc, getDoc } from 'firebase/firestore';
+
 
 export default function FacultyStudentsPage() {
-  const { user } = useUser();
-  const firestore = useFirestore();
-
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
-  const [departmentStudents, setDepartmentStudents] = useState<Student[]>([]);
-  const [studentsLoading, setStudentsLoading] = useState(true);
 
-  const facultyProfileRef = useMemoFirebase(() => {
-    if (!user) return null;
-    return doc(firestore, 'users', user.uid, 'facultyProfiles', user.uid);
-  }, [firestore, user]);
-  const { data: faculty, isLoading: facultyLoading } = useDoc<Faculty>(facultyProfileRef);
-
-  const studentIds = useMemo(() => faculty?.studentIds || [], [faculty]);
-
-  useEffect(() => {
-    if (facultyLoading) return;
-    
-    if (studentIds.length === 0) {
-        setDepartmentStudents([]);
-        setStudentsLoading(false);
-        return;
-    }
-
-    const fetchStudents = async () => {
-        setStudentsLoading(true);
-        try {
-            const studentDocs = await Promise.all(
-                studentIds.map((id: string) => getDoc(doc(firestore, 'users', id, 'studentProfiles', id)))
-            );
-            const studentData = studentDocs.map(doc => doc.data() as Student).filter(Boolean);
-            setDepartmentStudents(studentData);
-        } catch (error) {
-            console.error("Error fetching students from faculty profile:", error);
-        } finally {
-            setStudentsLoading(false);
-        }
-    };
-
-    fetchStudents();
-  }, [studentIds, facultyLoading, firestore]);
+  const faculty = getFaculty("user-2")!;
+  const departmentStudents = getStudentsByDepartment(faculty.department);
 
   const handleRecommendClick = (student: Student) => {
     setSelectedStudent(student);
     setIsDialogOpen(true);
   };
-  
-  const isLoading = facultyLoading || studentsLoading;
-
-  if (isLoading || !faculty) {
-    return <div className="flex items-center justify-center p-8"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
-  }
 
   return (
     <div>
@@ -99,13 +56,13 @@ export default function FacultyStudentsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {departmentStudents && departmentStudents.length > 0 ? departmentStudents.map(student => (
+              {departmentStudents.map(student => (
                 <TableRow key={student.id}>
                   <TableCell className="font-medium">
                     <div className="flex items-center gap-3">
                       <Avatar className="h-9 w-9">
                         <AvatarImage src={student.avatarUrl} alt={student.name} />
-                        <AvatarFallback>{student.name?.charAt(0)}</AvatarFallback>
+                        <AvatarFallback>{student.name.charAt(0)}</AvatarFallback>
                       </Avatar>
                       <div>
                         <div className="font-medium">{student.name}</div>
@@ -115,7 +72,7 @@ export default function FacultyStudentsPage() {
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-1 max-w-xs">
-                      {student.skills?.map(skill => (
+                      {student.skills.map(skill => (
                         <Badge key={skill} variant="secondary">
                           {skill}
                         </Badge>
@@ -124,7 +81,7 @@ export default function FacultyStudentsPage() {
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-1 max-w-xs">
-                      {student.interests?.map(interest => (
+                      {student.interests.map(interest => (
                         <Badge key={interest} variant="outline">
                           {interest}
                         </Badge>
@@ -155,11 +112,7 @@ export default function FacultyStudentsPage() {
                     </DropdownMenu>
                   </TableCell>
                 </TableRow>
-              )) : (
-                <TableRow>
-                    <TableCell colSpan={5} className="text-center h-24">No students found in your department.</TableCell>
-                </TableRow>
-              )}
+              ))}
             </TableBody>
           </Table>
         </CardContent>
@@ -168,5 +121,3 @@ export default function FacultyStudentsPage() {
     </div>
   );
 }
-
-    

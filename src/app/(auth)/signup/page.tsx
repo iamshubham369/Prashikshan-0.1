@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -24,12 +25,10 @@ import {
 } from '@/components/ui/select';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useAuth, useFirestore } from '@/firebase';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { doc, setDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
-import type { Role } from '@/lib/types';
+import type { Role, User } from '@/lib/types';
 import { Loader2 } from 'lucide-react';
+import { users } from '@/lib/data';
 
 const signupSchema = z.object({
   name: z.string().min(1, 'Full Name is required'),
@@ -43,8 +42,6 @@ type SignupFormValues = z.infer<typeof signupSchema>;
 export default function SignupPage() {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
-  const auth = useAuth();
-  const firestore = useFirestore();
   const { toast } = useToast();
 
   const {
@@ -61,90 +58,27 @@ export default function SignupPage() {
 
   const onSubmit: SubmitHandler<SignupFormValues> = async (data) => {
     setIsLoading(true);
-    try {
-      const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
-      const user = userCredential.user;
+    await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate network delay
 
-      const userDocRef = doc(firestore, 'users', user.uid);
-      
-      const userProfileData = {
-        id: user.uid,
+    const newUser: User = {
+        id: `user-${Date.now()}`,
         name: data.name,
         email: data.email,
         role: data.role,
         avatarUrl: `https://api.dicebear.com/8.x/bottts/svg?seed=${data.name.split(' ').join('-')}`,
-      };
-      
-      let profileSubcollectionPath: string;
-      let profileData: any;
+    };
 
-      switch (data.role) {
-        case 'student':
-          profileSubcollectionPath = 'studentProfiles';
-          profileData = {
-            id: user.uid,
-            name: data.name,
-            department: 'Not Specified',
-            skills: [],
-            interests: [],
-            completedWorkshops: 0,
-            appliedInternships: 0,
-          };
-          break;
-        case 'faculty':
-          profileSubcollectionPath = 'facultyProfiles';
-          profileData = {
-            id: user.uid,
-            name: data.name,
-            department: 'Not Specified',
-          };
-          break;
-        case 'industry':
-          profileSubcollectionPath = 'industryProfiles';
-          profileData = {
-            id: user.uid,
-            companyName: 'New Company',
-            contactName: data.name,
-            contactEmail: data.email,
-          };
-          break;
-        default:
-          profileSubcollectionPath = 'adminProfiles'; // Or handle admin differently
-          profileData = { id: user.uid, name: data.name };
-          break;
-      }
-      
-      const profileDocRef = doc(firestore, 'users', user.uid, profileSubcollectionPath, user.uid);
+    users.push(newUser);
 
-      await setDoc(userDocRef, {
-        ...userProfileData,
-        profileId: user.uid,
-      });
-
-      await setDoc(profileDocRef, profileData);
-
-      toast({
+    toast({
         title: 'Account Created!',
         description: 'Welcome to Prashikshan!',
-      });
+    });
 
-      router.push(`/${data.role}`);
-    } catch (error: any) {
-      console.error('Signup failed:', error);
-      let description = 'An unexpected error occurred.';
-      if (error.code === 'auth/email-already-in-use') {
-        description = 'This email address is already in use. Please use a different email or log in.';
-      } else {
-        description = error.message;
-      }
-      toast({
-        variant: 'destructive',
-        title: 'Signup Failed',
-        description,
-      });
-    } finally {
-      setIsLoading(false);
-    }
+    localStorage.setItem('prashikshan-user', JSON.stringify(newUser));
+    router.push(`/${data.role}`);
+
+    setIsLoading(false);
   };
 
   return (

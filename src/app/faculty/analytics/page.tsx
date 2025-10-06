@@ -4,64 +4,15 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartContainer, ChartConfig, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, Pie, PieChart, XAxis, YAxis } from "recharts";
+import { getFaculty, getStudentsByDepartment, opportunities, applications as allApplications } from "@/lib/data";
 import type { Student, Opportunity, Application, ApplicationStatus, Faculty } from "@/lib/types";
 import { format, subDays } from "date-fns";
-import { useCollection, useDoc, useFirestore, useMemoFirebase, useUser } from "@/firebase";
-import { collection, query, where, doc, getDoc } from "firebase/firestore";
-import { Loader2 } from "lucide-react";
-import { useEffect, useState, useMemo } from "react";
 
 export default function FacultyAnalyticsPage() {
-    const { user } = useUser();
-    const firestore = useFirestore();
-
-    const [departmentStudents, setDepartmentStudents] = useState<Student[]>([]);
-    const [studentsLoading, setStudentsLoading] = useState(true);
-
-    const facultyProfileRef = useMemoFirebase(() => {
-        if (!user) return null;
-        return doc(firestore, 'users', user.uid, 'facultyProfiles', user.uid);
-    }, [firestore, user]);
-    const { data: faculty, isLoading: facultyLoading } = useDoc<Faculty>(facultyProfileRef);
-
-    const studentIds = useMemo(() => faculty?.studentIds || [], [faculty]);
-    
-    useEffect(() => {
-        if (studentIds.length === 0) {
-            setDepartmentStudents([]);
-            setStudentsLoading(false);
-            return;
-        }
-
-        const fetchStudents = async () => {
-            setStudentsLoading(true);
-            try {
-                const studentDocs = await Promise.all(studentIds.map((id: string) => getDoc(doc(firestore, 'users', id, 'studentProfiles', id))));
-                const studentData = studentDocs.map(doc => doc.data() as Student).filter(Boolean);
-                setDepartmentStudents(studentData);
-            } catch (error) {
-                console.error("Error fetching students from faculty profile:", error);
-            } finally {
-                setStudentsLoading(false);
-            }
-        };
-
-        fetchStudents();
-    }, [studentIds, firestore]);
-
-    const opportunitiesQuery = useMemoFirebase(() => collection(firestore, 'opportunities'), [firestore]);
-    const { data: opportunities, isLoading: opportunitiesLoading } = useCollection<Opportunity>(opportunitiesQuery);
-    
-    const applicationsQuery = useMemoFirebase(() => collection(firestore, 'applications'), [firestore]);
-    const { data: allApplications, isLoading: applicationsLoading } = useCollection<Application>(applicationsQuery);
-
-    const isLoading = opportunitiesLoading || facultyLoading || studentsLoading || applicationsLoading;
-
-    if (isLoading || !opportunities || !departmentStudents || !allApplications) {
-        return <div className="flex items-center justify-center p-8"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
-    }
-
-    const applications = allApplications.filter(app => studentIds.includes(app.studentId));
+    const faculty = getFaculty("user-2")!;
+    const departmentStudents = getStudentsByDepartment(faculty.department);
+    const studentIds = new Set(departmentStudents.map(s => s.id));
+    const applications = allApplications.filter(app => studentIds.has(app.studentId));
 
     const opportunityTypeData = opportunities.reduce((acc, opp) => {
         const existing = acc.find(item => item.name === opp.type);

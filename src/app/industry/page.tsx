@@ -3,7 +3,7 @@
 
 import { PageHeader } from "@/components/shared/page-header";
 import { StatsCard } from "@/components/shared/stats-card";
-import { ArrowRight, Briefcase, Check, FilePlus, Users, Loader2 } from "lucide-react";
+import { ArrowRight, Briefcase, Check, FilePlus, Users } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -22,48 +22,18 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from "@/firebase";
-import { doc, collection, query, where } from "firebase/firestore";
-import type { Industry, Opportunity, Application } from "@/lib/types";
+import { opportunities, applications, getIndustry } from "@/lib/data";
 
 export default function IndustryDashboardPage() {
-  const { user } = useUser();
-  const firestore = useFirestore();
-
-  const industryProfileRef = useMemoFirebase(() => {
-    if (!user) return null;
-    return doc(firestore, 'users', user.uid, 'industryProfiles', user.uid);
-  }, [firestore, user]);
-  const { data: industryUser, isLoading: industryLoading } = useDoc<Industry>(industryProfileRef);
-
-  const opportunitiesQuery = useMemoFirebase(() => {
-    if (!user) return null;
-    return query(collection(firestore, 'opportunities'), where('postedBy', '==', user.uid));
-  }, [firestore, user]);
-  const { data: postedOpportunities, isLoading: opportunitiesLoading } = useCollection<Opportunity>(opportunitiesQuery);
-
-  // Note: Firestore doesn't support 'in' queries on different fields in the same query.
-  // We fetch all applications and filter client-side. For large scale apps, this would be optimized.
-  const allApplicationsQuery = useMemoFirebase(() => collection(firestore, 'applications'), [firestore]);
-  const { data: allApplications, isLoading: applicationsLoading } = useCollection<Application>(allApplicationsQuery);
-  
-  const relevantApplications = useMemoFirebase(() => {
-    if (!postedOpportunities || !allApplications) return [];
-    const opportunityIds = new Set(postedOpportunities.map(o => o.id));
-    return allApplications.filter(app => opportunityIds.has(app.opportunityId));
-  }, [postedOpportunities, allApplications]);
-
-
-  const isLoading = industryLoading || opportunitiesLoading || applicationsLoading;
-
-  if (isLoading || !industryUser || !postedOpportunities || !relevantApplications) {
-    return <div className="flex items-center justify-center p-8"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
-  }
+  const industryUser = getIndustry('user-3')!;
+  const postedOpportunities = opportunities.filter(o => o.postedBy === industryUser.id);
+  const postedOpportunityIds = new Set(postedOpportunities.map(o => o.id));
+  const relevantApplications = applications.filter(a => postedOpportunityIds.has(a.opportunityId));
 
   return (
     <div>
       <PageHeader
-        title={`Welcome to ${industryUser.companyName}`}
+        title={`Welcome to ${industryUser.company}`}
         description="Here's an overview of your recruitment activity."
       />
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-8">

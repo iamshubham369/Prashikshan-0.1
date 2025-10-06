@@ -18,11 +18,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useAuth, useFirestore } from '@/firebase';
-import { signInWithEmailAndPassword } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
+import { users } from '@/lib/data';
 
 const loginSchema = z.object({
   email: z.string().email('Invalid email address'),
@@ -34,8 +32,6 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
-  const auth = useAuth();
-  const firestore = useFirestore();
   const { toast } = useToast();
 
   const {
@@ -48,43 +44,28 @@ export default function LoginPage() {
 
   const onSubmit: SubmitHandler<LoginFormValues> = async (data) => {
     setIsLoading(true);
-    try {
-      const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
-      const user = userCredential.user;
+    await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate network delay
 
-      const userDocRef = doc(firestore, 'users', user.uid);
-      const userDoc = await getDoc(userDocRef);
+    const user = users.find(u => u.email === data.email);
 
-      if (userDoc.exists()) {
-        const userData = userDoc.data();
-        const role = userData.role;
-
-        toast({
-          title: 'Login Successful!',
-          description: `Welcome back, ${userData.name || 'User'}!`,
-        });
-
-        router.push(`/${role}`);
-      } else {
-        throw new Error("User data not found. Please contact support.");
-      }
-
-    } catch (error: any) {
-      console.error('Login failed:', error);
-      let description = 'An unexpected error occurred.';
-      if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
-        description = 'Invalid email or password. Please try again.';
-      } else {
-        description = error.message;
-      }
+    if (user) {
+      toast({
+        title: 'Login Successful!',
+        description: `Welcome back, ${user.name || 'User'}!`,
+      });
+      // In a real app with auth, you would store a token.
+      // Here, we'll use localStorage to simulate a session.
+      localStorage.setItem('prashikshan-user', JSON.stringify(user));
+      router.push(`/${user.role}`);
+    } else {
       toast({
         variant: 'destructive',
         title: 'Login Failed',
-        description,
+        description: 'Invalid email or password. Please try again.',
       });
-    } finally {
-      setIsLoading(false);
     }
+
+    setIsLoading(false);
   };
 
   return (

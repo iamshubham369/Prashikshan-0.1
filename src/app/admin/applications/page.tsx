@@ -51,7 +51,8 @@ export default function AdminApplicationsPage() {
     const { data: users, isLoading: usersLoading } = useCollection<Student>(usersQuery);
 
     const opportunity = useMemo(() => {
-        return opportunityId ? opportunities?.find(o => o.id === opportunityId) : null;
+        if (!opportunities) return null;
+        return opportunityId ? opportunities.find(o => o.id === opportunityId) : null;
     }, [opportunities, opportunityId]);
 
     const getStudent = (studentId: string) => users?.find(u => u.id === studentId);
@@ -60,6 +61,11 @@ export default function AdminApplicationsPage() {
 
     if (isLoading) {
         return <div className="flex items-center justify-center p-8"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
+    }
+    
+    // If filtering by a specific opportunity, but that opportunity doesn't exist or isn't found.
+    if (opportunityId && !opportunity) {
+        return <div className="text-center p-8">Opportunity not found.</div>
     }
 
   return (
@@ -148,5 +154,3 @@ export default function AdminApplicationsPage() {
     </div>
   );
 }
-
-    
